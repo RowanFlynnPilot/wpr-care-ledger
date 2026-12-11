@@ -1086,6 +1086,14 @@ export default function App() {
             {fmtDate(db.lastUpdated)}.{" "}
             <a href={`${LEDGER_URL}about/`} target="_blank" rel="noopener noreferrer">
               How the Care Ledger works
+            </a>{" "}
+            ·{" "}
+            <a
+              href={`${LEDGER_URL}explainer/how-a-record-disappears/`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              How a record disappears, step by step
             </a>
           </p>
           <p className="feeds">

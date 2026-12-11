@@ -797,6 +797,21 @@ feed. Facility pages link their county and operator; the widget's
 operator brief links "Page for this operator"; all are in the sitemap
 (lastmod = the latest change among their facilities) and the smoke and
 accessibility tests;
+`dist/explainer/how-a-record-disappears/` — a scroll-told explainer
+(`explainerPage()`): one real facility's record (`STORY_LICENSE`, Acorn
+Hill) as a sticky SVG timeline with two lanes, the state's search and
+the ledger, and six steps — its inspections, the ones that led to
+enforcement, the closure and the new license at its address, the
+three-year window passing over it, the ledger keeping all of it, and
+the two-year pattern for closed facilities (worded as the ledger's
+observation, not a state rule). Every date and count is computed, so it
+stays true each Monday; the build fails if the facility stops fitting
+the story. An IntersectionObserver sets cumulative `at1`…`at6` classes
+on the SVG; without JavaScript the finished picture and all steps show.
+The active step is marked by a rule, never by dimming the others (that
+failed contrast). A standalone page: sticky scrolling does not work
+inside the auto-sized embed, so link to it rather than framing it.
+Linked from the widget's "About this data" and the methodology page;
 it also writes into `dist/index.html` a canonical link and a schema.org
 `Dataset` (JSON-LD: description, creator, temporal and spatial coverage,
 `dateModified` from the data, the JSON files as downloads) for Google

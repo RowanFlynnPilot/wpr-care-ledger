@@ -104,7 +104,7 @@ const countyFeed = (county) => ({
   title: `The Care Ledger: new enforcement actions in ${titleCase(county)} County`,
 });
 
-function page({ title, description, path, body, feed, image = "og-card.png", imageAlt }) {
+function page({ title, description, path, body, feed, image = "og-card.png", imageAlt, head = "" }) {
   const url = SITE + path;
   return `<!doctype html>
 <html lang="en">
@@ -126,7 +126,7 @@ ${imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../brand/wpr-typewriter-32.png">
 ${feed ? `<link rel="alternate" type="application/atom+xml" title="${esc(feed.title)}" href="${esc(SITE + feed.path)}">` : ""}
-<style>${css}</style>
+<style>${css}</style>${head}
 </head>
 <body>
 <main>
@@ -335,6 +335,7 @@ function aboutPage() {
 <p>It covers adult family homes of three or four beds, community-based residential facilities and residential care apartment complexes. Nursing homes, which are regulated separately, are not included. Closed facilities stay in the ledger.</p>
 
 <h2>What "held in the ledger" means</h2>
+<p><a href="${SITE}explainer/how-a-record-disappears/">See it happen to one facility's record, step by step.</a></p>
 <p>The state's search shows about three years of inspections. When a record drops out of that window, the ledger keeps it and marks it "held in the ledger." That is not the same as deletion: each week the ledger checks every document's address on the state's server, and ${stillServed === files.size - originals ? `as of ${esc(fmtDate(db.lastUpdated))} every one was still there` : `as of ${esc(fmtDate(db.lastUpdated))}, ${goneCount} ${goneCount === 1 ? "is" : "are"} no longer served (each marked in its record)`}, including the documents of records the search no longer lists. For a family using the state's search, though, that history can't be found. ${held} records are held so far.</p>
 ${unlisted.length ? `<p>Age is not the only way out. The search lists closed facilities, but not indefinitely: ${apNum(unlisted.length)} closed ${unlisted.length === 1 ? "facility has" : "facilities have"} dropped out of it entirely${unlistedRecords ? `, and with ${unlisted.length === 1 ? "it" : "them"} ${apNum(unlistedRecords)} inspection ${unlistedRecords === 1 ? "record" : "records"} still inside the three-year window` : ""} (${andList(unlisted.map((f) => `<a href="${SITE}facility/${slug(f)}/">${esc(smartTitle(f.name))}</a>, closed ${esc(fmtDate(f.date_closed))}`))}). ${twoYears ? "Each left about two years after it closed. " : ""}The ledger keeps those too, and the facility's record notes when the state last listed it.</p>` : ""}
 
@@ -554,6 +555,146 @@ ${ops.sort((a, b) => a.name.localeCompare(b.name)).map((o) => `<li><a href="../.
   });
 }
 
+// ------------------------------------------------------------ the explainer
+// "How a record disappears": one real facility's record, drawn from the
+// data and told in steps as the reader scrolls — its inspections, its
+// enforcement actions, its closure and the new license at its address,
+// then the state's three-year window passing over it. Two lanes: what the
+// state's search shows, what the ledger keeps. Every date and count is
+// computed, so it stays true each Monday. Without JavaScript the steps
+// read as plain text under the finished picture.
+const STORY_LICENSE = "0016344"; // Acorn Hill, Mosinee
+
+function explainerPage() {
+  const f = db.byLicense[STORY_LICENSE];
+  const next = f.siblings.map((l) => db.byLicense[l]).find((o) => !o.closed);
+  if (!f || !f.date_closed || !next) throw new Error("the explainer's facility no longer fits its story");
+  const name = smartTitle(f.name);
+  const city = titleCase(f.city);
+  const surveys = [...f.surveys].sort((a, b) => a.exit_date.localeCompare(b.exit_date));
+  const actions = surveys.filter((s) => s.hasEnforcement);
+  const fines = f.fineTotal;
+  const substantiated = surveys.reduce((n, s) => n + (s.enr.substantiated || 0), 0);
+  const held = surveys.filter((s) => s.expired_from_state);
+  const listed = surveys.length - held.length;
+  const windowStart = windowStartOf(db.lastUpdated);
+  const [cy, cm, cd] = f.date_closed.split("-").map(Number);
+  const twoYears = `${cy + 2}-${String(cm).padStart(2, "0")}-${String(cd).padStart(2, "0")}`;
+  const left = db.facilities.filter((o) => unlistedNote(o));
+
+  // The picture: 400 x 236, time left to right.
+  const W = 400, X0 = 16, X1 = 388;
+  const t0 = Date.parse(`${surveys[0].exit_date.slice(0, 4)}-01-01`);
+  const t1 = Date.parse(`${cy + 2}-12-31`);
+  const x = (iso) => (X0 + ((Date.parse(iso) - t0) / (t1 - t0)) * (X1 - X0)).toFixed(1);
+  const years = [];
+  for (let y = new Date(t0).getUTCFullYear(); y <= cy + 2; y++) years.push(y);
+  const LANE = { state: 62, ledger: 122, next: 182 };
+  const dots = (lane, cls) =>
+    surveys
+      .map((s) => `<circle class="dot ${cls}${s.hasEnforcement ? " enf" : ""}${s.expired_from_state ? " aged" : ""}" cx="${x(s.exit_date)}" cy="${LANE[lane]}" r="${s.hasEnforcement ? 6 : 4.5}"/>`)
+      .join("");
+  const svg = `<svg id="story-svg" class="at1" viewBox="0 0 ${W} 236" role="img" aria-label="A timeline of ${esc(name)}'s ${surveys.length} inspections, ${actions.length} of them with enforcement actions, shown twice: as the state's search lists them and as the Care Ledger keeps them. The steps below describe it.">
+<g class="axis">${years.map((y) => `<line x1="${x(`${y}-01-01`)}" y1="34" x2="${x(`${y}-01-01`)}" y2="206"/><text x="${(+x(`${y}-01-01`) + 3).toFixed(1)}" y="222">${y}</text>`).join("")}</g>
+<rect class="g-window" x="${X0}" y="40" width="${(x(windowStart) - X0).toFixed(1)}" height="44"/>
+<line class="g-window" x1="${x(windowStart)}" y1="36" x2="${x(windowStart)}" y2="88"/>
+<text class="g-window lab" x="${(+x(windowStart) + 4).toFixed(1)}" y="46">three years ago ▸</text>
+<text class="lane" x="${X0}" y="32">THE STATE'S SEARCH</text>
+<line class="rail" x1="${X0}" y1="${LANE.state}" x2="${X1}" y2="${LANE.state}"/>
+${dots("state", "st")}
+<g class="g-closed"><line x1="${x(f.date_closed)}" y1="48" x2="${x(f.date_closed)}" y2="196"/><text class="lab" x="${(x(f.date_closed) - 4).toFixed(1)}" y="100" text-anchor="end">license closed</text></g>
+<g class="g-ledger"><text class="lane sepia" x="${X0}" y="108">THE CARE LEDGER</text>
+<line class="rail" x1="${X0}" y1="${LANE.ledger}" x2="${X1}" y2="${LANE.ledger}"/>
+${dots("ledger", "kept")}</g>
+<g class="g-next"><text class="lane" x="${(+x(f.date_closed) + 4).toFixed(1)}" y="168">NEW LICENSE, SAME ADDRESS</text>
+<line class="rail" x1="${x(f.date_closed)}" y1="${LANE.next}" x2="${X1}" y2="${LANE.next}"/>
+${next.surveys.map((s) => `<circle class="dot${s.hasEnforcement ? " enf" : ""}" cx="${x(s.exit_date)}" cy="${LANE.next}" r="${s.hasEnforcement ? 6 : 4.5}"/>`).join("")}</g>
+<g class="g-gone"><line x1="${x(twoYears)}" y1="40" x2="${x(twoYears)}" y2="88"/><text class="lab" x="${(x(twoYears) - 4).toFixed(1)}" y="46" text-anchor="end">two years closed</text></g>
+</svg>`;
+
+  const steps = [
+    [`One facility's public record`,
+      `${name} is ${/^[aeiou]/i.test(TYPE_FULL[f.typeAbbr]) ? "an" : "a"} ${TYPE_FULL[f.typeAbbr].toLowerCase()} in ${city} with ${f.capacity} apartments. Each dot is a state inspection: ${apNum(surveys.length)} between ${fmtDate(surveys[0].exit_date)} and ${fmtDate(surveys.at(-1).exit_date)}. Wisconsin posts them in an online search any family can use.`],
+    [`${apNum(actions.length).replace(/^./, (c) => c.toUpperCase())} ended in enforcement`,
+      `The red dots are inspections after which the state took an enforcement action: orders to fix problems and ${fines ? `$${fmtNum(fines)} in fines` : "no fines"}. ${substantiated ? `${apNum(substantiated).replace(/^./, (c) => c.toUpperCase())} ${substantiated === 1 ? "complaint was" : "complaints were"} substantiated along the way.` : ""}`],
+    [`The license closes. A new one opens.`,
+      `On ${fmtDate(f.date_closed)}, the license held by ${smartTitle(f.corporate_name)} closed. ${licensedOn(next) === f.date_closed ? "The same day" : `On ${fmtDate(licensedOn(next))}`}, the state licensed ${smartTitle(next.corporate_name)} at the same address${next.capacity === f.capacity ? `, for the same ${f.capacity} apartments` : ""}, as ${smartTitle(next.name)}. The new license has ${next.enforcementCount ? plural(next.enforcementCount, "enforcement action", "enforcement actions") : "no enforcement actions"} on record so far. The old license's history stays with the old license.`],
+    [`The state shows three years. Then it stops.`,
+      `The state's search lists only the past three years of inspections, and the line moves forward every day. ${held.length ? `${apNum(held.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${held.length === 1 ? "has" : "have"} already passed behind it${held.some((s) => s.hasEnforcement) ? `, ${held.filter((s) => s.hasEnforcement).length === held.length ? (held.length === 1 ? "one that led to an enforcement action" : held.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(held.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${held.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
+    [`The ledger keeps what the search drops`,
+      `The Care Ledger reads the state's search every Monday and keeps every record it has ever seen. All ${apNum(surveys.length)} of ${name}'s inspections are here, with every report and enforcement letter, marked "held in the ledger" once the state stops listing them.`],
+    [`And a closed facility can vanish whole`,
+      `${left.length ? `Closed facilities do not stay in the state's search indefinitely. The ${apNum(left.length)} the ledger has watched leave each dropped out about two years after closing, however recent its records.` : "Closed facilities may not stay in the state's search indefinitely."} If ${name} follows, the ${apNum(listed)} ${listed === 1 ? "inspection" : "inspections"} the state still lists will leave its search around ${fmtDate(twoYears)}. That is the ledger's observation, not a rule the state has confirmed. Either way, the record stays here.`],
+  ];
+
+  const head = `<style>
+.story-pic{position:sticky;top:0;background:#fff;padding:10px 0 8px;border-bottom:1px solid var(--line);z-index:1}
+#story-svg{display:block;width:100%;height:auto;max-height:46vh}
+#story-svg text{font:600 11px Oswald,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;fill:var(--muted)}
+#story-svg text.lane{fill:var(--ink)}#story-svg text.sepia{fill:var(--sepia)}#story-svg text.lab{font-weight:500;letter-spacing:.02em}
+#story-svg .axis line{stroke:var(--line);stroke-width:1}
+#story-svg .rail{stroke:#c9c9c9;stroke-width:1.5}
+#story-svg .dot{fill:#6c6c6c;stroke:#fff;stroke-width:1.5;transition:fill .5s,opacity .6s}
+#story-svg.at2 .dot.enf{fill:var(--red)}
+#story-svg .g-closed line,#story-svg .g-gone line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+#story-svg rect.g-window{fill:var(--sepia-wash)}#story-svg line.g-window{stroke:var(--sepia);stroke-width:1.5;stroke-dasharray:4 3}
+#story-svg text.g-window{fill:var(--sepia)}
+#story-svg .g-closed,#story-svg .g-next,#story-svg .g-window,#story-svg .g-ledger,#story-svg .g-gone{opacity:0;transition:opacity .6s}
+#story-svg.at3 .g-closed,#story-svg.at3 .g-next,#story-svg.at4 .g-window,#story-svg.at5 .g-ledger,#story-svg.at6 .g-gone{opacity:1}
+#story-svg.at4 .dot.st.aged,#story-svg.at6 .dot.st{opacity:.13}
+#story-svg .dot.kept{stroke:var(--sepia-wash)}
+.story-steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.story-steps li{min-height:62vh;padding:26px 0 10px 14px;counter-increment:step;border-left:3px solid transparent;transition:border-color .4s}
+.story-steps li.on{border-left-color:var(--teal)}
+.story-steps li::before{content:counter(step);font:700 12px/1 Oswald,sans-serif;letter-spacing:.14em;color:var(--muted)}
+.story-steps h2{border:0;padding:0;margin:6px 0 8px;font-size:22px;letter-spacing:.01em;line-height:1.15}
+.story-steps p{margin:0;font-size:16px;max-width:36em}
+.story-steps li:last-child{min-height:34vh}
+.no-js .story-steps li{min-height:0}
+@media (prefers-reduced-motion:reduce){#story-svg *{transition:none!important}.story-steps li{transition:none}}
+@media print{.story-pic{position:static}.story-steps li{min-height:0}}
+</style>`;
+
+  return page({
+    title: "How a record disappears | The Care Ledger",
+    description: `Wisconsin's public search shows three years of assisted living inspections, then stops. One facility's record, step by step: ${name} in ${city}, ${plural(surveys.length, "inspection", "inspections")}, ${plural(actions.length, "enforcement action", "enforcement actions")}, a closed license and a new one at the same address.`,
+    path: "explainer/how-a-record-disappears/",
+    feed: LEDGER_FEED,
+    head,
+    body: `<article class="no-js" id="story">
+<h1>How a record disappears</h1>
+<p class="lede">Wisconsin inspects every assisted living facility and posts what it finds. But its public search forgets. This is what that looks like for one real facility, from the state's own records as of ${esc(fmtDate(db.lastUpdated))}.</p>
+<div class="story-pic">${svg}</div>
+<ol class="story-steps">
+${steps.map(([h, p], i) => `<li data-step="${i + 1}"><h2>${esc(h)}</h2><p>${esc(p)}</p></li>`).join("\n")}
+</ol>
+<h2>See the records</h2>
+<p><a class="open" href="../../facility/${slug(f)}/">${esc(name)}: every report and letter</a></p>
+<p><a href="../../facility/${slug(next)}/">${esc(smartTitle(next.name))}</a>, the license at the same address now · <a href="${SITE}">Look up any facility in the Care Ledger</a> · <a href="${SITE}about/">How the ledger works</a></p>
+<p>Know something about a facility? <a href="${esc(TIP_URL)}">Tell Wausau Pilot &amp; Review's reporters</a></p>
+</article>
+<script>
+(function () {
+  var story = document.getElementById("story"), svg = document.getElementById("story-svg");
+  var steps = [].slice.call(document.querySelectorAll(".story-steps li"));
+  if (!("IntersectionObserver" in window)) { svg.setAttribute("class", "at1 at2 at3 at4 at5 at6"); return; }
+  story.classList.remove("no-js");
+  function show(n) {
+    var c = []; for (var i = 1; i <= n; i++) c.push("at" + i);
+    svg.setAttribute("class", c.join(" "));
+    steps.forEach(function (li) { li.classList.toggle("on", +li.dataset.step === n); });
+  }
+  // The step crossing a line just below the picture drives it.
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) show(+e.target.dataset.step); });
+  }, { rootMargin: "-55% 0px -44% 0px" });
+  steps.forEach(function (li) { io.observe(li); });
+  show(1);
+})();
+</script>`,
+  }).replace('<svg id="story-svg" class="at1"', '<svg id="story-svg" class="at1 at2 at3 at4 at5 at6"');
+}
+
 let written = 0;
 for (const f of db.facilities) {
   const dir = join(dist, "facility", slug(f));
@@ -590,6 +731,8 @@ for (const o of operators.values()) {
   writeFileSync(join(dist, "operator", o.slug, "index.html"), operatorPage(o));
 }
 writeFileSync(join(dist, "operator", "index.html"), operatorIndexPage());
+mkdirSync(join(dist, "explainer", "how-a-record-disappears"), { recursive: true });
+writeFileSync(join(dist, "explainer", "how-a-record-disappears", "index.html"), explainerPage());
 for (const c of db.counties) {
   mkdirSync(join(dist, "county", countySlug(c)), { recursive: true });
   writeFileSync(join(dist, "county", countySlug(c), "index.html"), countyPage(c));
@@ -706,6 +849,7 @@ const changedOn = (f) =>
   ])].filter(Boolean).sort().at(-1);
 const entries = [
   [SITE, db.lastUpdated], [`${SITE}about/`, db.lastUpdated], [`${SITE}facility/`, db.lastUpdated],
+  [`${SITE}explainer/how-a-record-disappears/`, db.lastUpdated],
   ...db.facilities.map((f) => [`${SITE}facility/${slug(f)}/`, changedOn(f)]),
   [`${SITE}operator/`, db.lastUpdated],
   // A group page changes when any of its facilities' records does.

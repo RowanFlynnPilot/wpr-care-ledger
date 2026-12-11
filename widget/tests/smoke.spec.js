@@ -142,6 +142,24 @@ test("compare: two records side by side, by click and by link", async ({ page })
   await expect(table.locator("thead th")).toHaveCount(1);
 });
 
+// "How a record disappears": the picture follows the step on screen, and
+// the page never scrolls sideways.
+test("the explainer's picture follows its steps", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./explainer/how-a-record-disappears/");
+  const svg = page.locator("#story-svg");
+  await expect(svg).toHaveClass("at1");
+  await page.locator(".story-steps li").nth(3).scrollIntoViewIfNeeded();
+  await page.locator(".story-steps li").nth(3).evaluate((li) => li.scrollIntoView({ block: "center" }));
+  await expect(svg).toHaveClass("at1 at2 at3 at4");
+  await page.locator(".story-steps li").last().evaluate((li) => li.scrollIntoView({ block: "center" }));
+  await expect(svg).toHaveClass(/at6$/);
+  await expect(page.locator(".story-steps li").last()).toContainText("the record stays here");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
 test("a chart pick filters the list and returns to it", async ({ page }) => {
   await page.goto("./");
   await page.locator(".county-chart .cites-row").first().click();

@@ -18,6 +18,7 @@ const STATES = [
   ["the methodology page", "./about/", "h1"],
   ["an operator page", "./operator/care-partners-assisted-living-llc/", "h1"],
   ["a county page", "./county/wood/", "h1"],
+  ["the explainer", "./explainer/how-a-record-disappears/", "#story-svg"],
 ];
 
 for (const [name, path, ready] of STATES) {
