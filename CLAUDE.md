@@ -812,6 +812,19 @@ license newer than its county's archive reads "since it was licensed
 …". Linked from the facility page and each open record ("Questions to
 ask on a tour"); not in the sitemap. The record's link row now pads
 every link to a 24px tap target (the added link made the row wrap);
+`dist/social/` — the weekly card, redrawn on every deploy (so after each
+Monday update): `week.json` (facility-pages.mjs), `week-square.png`
+(1080×1080) and `week-wide.png` (1200×630) drawn by facility-cards.py's
+`week_card()`, `week.txt` (caption and alt text), and a noindex page for
+the newsroom showing both images with the caption to copy. It leads with
+the enforcement actions new that week by the feeds' rule (the ledger
+first saw the letter this run; never a county's first capture), naming
+up to five (three on the wide card) with city and forfeiture; on a week
+with none it leads with the records the state's search stopped listing
+(sepia, with the stamp); with neither, "No new enforcement actions this
+week". `CARD_WEEK=YYYY-MM-DD node scripts/facility-pages.mjs` redraws an
+earlier week for testing. The tip sheet links the page. Nothing posts
+automatically: a person reads the letters, then posts;
 `dist/explainer/how-a-record-disappears/` — a scroll-told explainer
 (`explainerPage()`): one real facility's record (`STORY_LICENSE`, Acorn
 Hill) as a sticky SVG timeline with two lanes, the state's search and

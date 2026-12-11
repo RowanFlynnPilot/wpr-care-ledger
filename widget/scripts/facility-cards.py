@@ -84,6 +84,89 @@ def card(c, seal, mark):
     return img.convert("P", palette=Image.Palette.ADAPTIVE, colors=64)
 
 
+def week_card(m, w, h, seal, mark):
+    """The weekly social card (dist/social/week.json): what the latest
+    Monday update added. Square for Facebook and Instagram, wide for link
+    previews; the wide one lists three actions, the square one five."""
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    square = h > 800
+    img.paste(seal, (M, 44))
+    col = M + seal.width + 22
+    img.paste(mark, (col, 56))
+    d.text((col - 2, 82), "THE CARE LEDGER", font=og.font(OSWALD, 46, 700), fill=og.BLACK)
+    d.rectangle([M, 160, w - M, 164], fill=og.BLACK)
+    d.rectangle([M, 168, w - M, 168], fill=og.BLACK)
+
+    y = 196
+    og.tracked(d, (M, y), f"NEW THIS WEEK · WEEK OF {m['label'].upper()}", og.font(OSWALD, 24, 600), og.SOFT, 3)
+    y += 44
+    n = len(m["actions"])
+    if n:
+        big = og.font(OSWALD, 190 if square else 150, 700)
+        d.text((M - 6, y - 26), str(n), font=big, fill=RED)
+        nx = M + d.textlength(str(n), font=big) + 26
+        label = og.font(OSWALD, 54 if square else 46, 700)
+        d.text((nx, y + (38 if square else 18)), "NEW ENFORCEMENT", font=label, fill=og.BLACK)
+        d.text((nx, y + (98 if square else 70)), "ACTION" if n == 1 else "ACTIONS", font=label, fill=og.BLACK)
+        if m["fines"]:
+            d.text((nx, y + (166 if square else 128)), f"${m['fines']:,} in fines assessed",
+                   font=og.font(OSWALD, 30, 400), fill=RED)
+        # The list: under the count on the square card, beside it on the wide.
+        left = M if square else 640
+        y = y + 250 if square else 190
+        shown = m["actions"][: 5 if square else 3]
+        name_f, sub_f = og.font(OSWALD, 36 if square else 30, 600), og.font(OSWALD, 26 if square else 22, 400)
+        for a in shown:
+            d.rectangle([left, y, w - M, y], fill=(224, 224, 224))
+            name = a["name"]
+            while d.textlength(name, font=name_f) > w - M - left and len(name) > 8:
+                name = name[:-2].rstrip() + "…"
+            d.text((left, y + 10), name, font=name_f, fill=og.BLACK)
+            detail = a["city"]
+            if a["fine"]:
+                detail += f" · ${a['fine']:,} forfeiture" + (" (accruing)" if a["accruing"] else "")
+            if a["orders"] and square:
+                detail += " · " + a["orders"][0]
+            d.text((left, y + (56 if square else 48)), detail, font=sub_f, fill=og.INK)
+            y += 104 if square else 88
+        if n > len(shown):
+            d.text((left, y + 6), f"+ {n - len(shown)} more", font=sub_f, fill=og.SOFT)
+    elif m["stopped"]:
+        # A quiet week for enforcement still has the ledger's own news:
+        # records the state's search stopped listing.
+        k = m["stopped"]
+        big = og.font(OSWALD, 190 if square else 150, 700)
+        d.text((M - 6, y - 26), str(k), font=big, fill=og.SEPIA)
+        nx = M + d.textlength(str(k), font=big) + 26
+        label = og.font(OSWALD, 54 if square else 46, 700)
+        d.text((nx, y + (38 if square else 18)), "RECORD" if k == 1 else "RECORDS", font=label, fill=og.BLACK)
+        d.text((nx, y + (98 if square else 70)), "LEFT THE STATE'S SEARCH", font=label, fill=og.BLACK)
+        d.text((nx, y + (166 if square else 128)), "All kept in the Care Ledger", font=og.font(OSWALD, 30, 400), fill=og.SEPIA)
+        y += 290 if square else 196
+        sub = og.font(OSWALD, 32 if square else 26, 400)
+        d.text((M, y), "Wisconsin's public search shows three years of inspections,", font=sub, fill=og.INK)
+        d.text((M, y + (44 if square else 36)), "then stops listing them. No new enforcement actions this week.", font=sub, fill=og.INK)
+        if square:
+            og.stamp(img, "HELD IN THE LEDGER", og.font(OSWALD, 44, 600), (w - M - 250, h - 290), angle=-5)
+    else:
+        f = og.font(OSWALD, 76 if square else 64, 700)
+        for line in ("NO NEW ENFORCEMENT", "ACTIONS THIS WEEK"):
+            d.text((M - 2, y), line, font=f, fill=og.BLACK)
+            y += 84 if square else 72
+        d.text((M, y + 16), f"The ledger keeps {m['total']:,} of them for {m['facilities']} facilities,",
+               font=og.font(OSWALD, 32, 400), fill=og.INK)
+        d.text((M, y + 58), "including records the state no longer lists.", font=og.font(OSWALD, 32, 400), fill=og.INK)
+
+    foot = f"{m['inspections']} new inspection report{'' if m['inspections'] == 1 else 's'}"
+    if m["stopped"]:
+        foot += f" · {m['stopped']} record{'' if m['stopped'] == 1 else 's'} the state stopped listing, kept here"
+    d.text((M, h - 96), foot, font=og.font(OSWALD, 24, 400), fill=og.SOFT)
+    d.text((M, h - 58), "Assisted living in nine central Wisconsin counties · Wisconsin Division of Quality Assurance records",
+           font=og.font(OSWALD, 20, 400), fill=og.SOFT)
+    return img.convert("P", palette=Image.Palette.ADAPTIVE, colors=64)
+
+
 def main():
     cards = json.loads((OUT / "cards.json").read_text(encoding="utf-8"))
     seal = Image.open(og.BRAND / "wpr-typewriter.png").convert("RGB").resize((96, 96), Image.LANCZOS)
@@ -93,6 +176,11 @@ def main():
         card(c, seal, mark).save(OUT / f"{c['slug']}.png", optimize=True)
     total = sum((OUT / f"{c['slug']}.png").stat().st_size for c in cards)
     print(f"drew {len(cards)} facility share cards ({total // 1024} KB)")
+    social = DIST / "social"
+    week = json.loads((social / "week.json").read_text(encoding="utf-8"))
+    week_card(week, 1080, 1080, seal, mark).save(social / "week-square.png", optimize=True)
+    week_card(week, 1200, 630, seal, mark).save(social / "week-wide.png", optimize=True)
+    print(f"drew the weekly card for {week['label']}: {len(week['actions'])} new enforcement actions")
 
 
 if __name__ == "__main__":

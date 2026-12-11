@@ -273,6 +273,16 @@ test("static facility page, index, feeds and sitemap", async ({ page, request })
   await page.locator('dl.facts a[href*="/county/"]').click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("County assisted living");
 
+  // The weekly card: both sizes drawn, with a caption page for the newsroom.
+  await page.goto("./social/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This week's card");
+  for (const img of ["social/week-square.png", "social/week-wide.png"]) {
+    expect((await request.get(`./${img}`)).headers()["content-type"], img).toBe("image/png");
+  }
+  const week = await (await request.get("./social/week.json")).json();
+  expect(week.week).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await expect(page.locator("pre").first()).toContainText("rowanflynnpilot.github.io/wpr-care-ledger");
+
   for (const path of ["facility/", "about/", "operator/", "county/wood/", "feed.xml", "feed/marathon.xml", "sitemap.xml"]) {
     const res = await request.get(`./${path}`);
     expect(res.status(), path).toBe(200);

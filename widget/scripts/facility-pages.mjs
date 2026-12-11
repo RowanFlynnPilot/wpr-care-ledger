@@ -839,6 +839,75 @@ const actions = db.facilities
   )
   .sort((a, b) => b.found.localeCompare(a.found) || b.s.exit_date.localeCompare(a.s.exit_date));
 
+// ------------------------------------------------------ the weekly card
+// What the latest Monday update added, for social posts and newsletters:
+// social/week.json (drawn into week-square.png and week-wide.png by
+// scripts/facility-cards.py), a ready caption, and social/ — a page for
+// the newsroom with both images, the caption and the alt text. "New" is
+// the feeds' rule: the ledger first saw the enforcement letter this run,
+// and never a county's first capture. CARD_WEEK=YYYY-MM-DD redraws an
+// earlier week (for testing; the published card is always the latest).
+const week = process.env.CARD_WEEK || db.lastUpdated;
+const settled = (f) => db.countyStart[f.county] < week;
+const weekActions = actions.filter((a) => a.found === week && settled(a.f));
+const weekCard = {
+  week,
+  label: fmtDate(week),
+  actions: weekActions.map(({ f, s }) => ({
+    name: smartTitle(f.name),
+    city: titleCase(f.city),
+    fine: s.enr.fine || 0,
+    accruing: s.enr.sanctions.includes("Accruing forfeiture"),
+    orders: s.enr.sanctions.filter((x) => SANCTION_LABELS[x]).map((x) => SANCTION_LABELS[x]),
+  })),
+  fines: weekActions.reduce((n, { s }) => n + (s.enr.fine || 0), 0),
+  inspections: db.facilities.filter(settled).flatMap((f) => f.surveys).filter((s) => s.first_seen === week).length,
+  stopped: db.facilities.flatMap((f) => f.surveys).filter((s) => s.expired_on === week).length,
+  total: actions.length,
+  facilities: db.facilities.length,
+};
+{
+  const n = weekCard.actions.length;
+  const names = weekCard.actions.map((a) => `${a.name} (${a.city})`);
+  const caption = n
+    ? `New this week in the Care Ledger: the state posted ${apNum(n)} enforcement ${n === 1 ? "action" : "actions"} against ${n === 1 ? "an assisted living facility" : "assisted living facilities"} in central Wisconsin${weekCard.fines ? `, with $${fmtNum(weekCard.fines)} in fines` : ""}: ${andList(names.slice(0, 4))}${n > 4 ? ` and ${apNum(n - 4)} more` : ""}. Read each letter and look up any facility: ${SITE}`
+    : weekCard.stopped
+      ? `${apNum(weekCard.stopped).replace(/^./, (c) => c.toUpperCase())} assisted living inspection ${weekCard.stopped === 1 ? "record" : "records"} left Wisconsin's public search this week: the state lists only three years. The Care Ledger keeps ${weekCard.stopped === 1 ? "it" : "them"}, with every report and enforcement letter for ${weekCard.facilities} facilities in nine central Wisconsin counties. No new enforcement actions were posted this week. Look up any facility: ${SITE}`
+    : `No new enforcement actions were posted this week for assisted living in central Wisconsin. The Care Ledger keeps ${fmtNum(weekCard.total)} of them for ${weekCard.facilities} facilities in nine counties, including records the state no longer lists. Look up any facility: ${SITE}`;
+  const alt = n
+    ? `The Care Ledger, week of ${weekCard.label}: ${n} new enforcement ${n === 1 ? "action" : "actions"}. ${weekCard.actions.slice(0, 4).map((a) => `${a.name}, ${a.city}${a.fine ? `, $${fmtNum(a.fine)} forfeiture` : ""}`).join("; ")}.`
+    : weekCard.stopped
+      ? `The Care Ledger, week of ${weekCard.label}: ${weekCard.stopped} ${weekCard.stopped === 1 ? "record" : "records"} left the state's search, all kept in the Care Ledger. No new enforcement actions this week.`
+      : `The Care Ledger, week of ${weekCard.label}: no new enforcement actions this week.`;
+  mkdirSync(join(dist, "social"), { recursive: true });
+  writeFileSync(join(dist, "social", "week.json"), JSON.stringify(weekCard));
+  writeFileSync(join(dist, "social", "week.txt"), `${caption}\n\nAlt text: ${alt}\n`);
+  writeFileSync(
+    join(dist, "social", "index.html"),
+    page({
+      title: `This week's card, ${weekCard.label} | The Care Ledger`,
+      description: "The Care Ledger's weekly social card, caption and alt text, redrawn after each Monday update.",
+      path: "social/",
+      feed: LEDGER_FEED,
+      head: `<meta name="robots" content="noindex"><style>.cards img{display:block;max-width:100%;height:auto;border:1px solid var(--line);margin:8px 0 4px}pre{white-space:pre-wrap;font:14px/1.6 Merriweather,Georgia,serif;border:1px solid var(--line);padding:12px;margin:8px 0}</style>`,
+      body: `<h1>This week's card</h1>
+<p class="lede">For social posts and the newsletter, redrawn after every Monday update. Week of ${esc(weekCard.label)}: ${n ? plural(n, "new enforcement action", "new enforcement actions") : "no new enforcement actions"}, ${plural(weekCard.inspections, "new inspection report", "new inspection reports")}.</p>
+<h2>Images</h2>
+<div class="cards">
+<img src="week-square.png" width="1080" height="1080" alt="${esc(alt)}">
+<p class="mono"><a href="week-square.png" download>Square, 1080 × 1080</a> (Facebook, Instagram)</p>
+<img src="week-wide.png" width="1200" height="630" alt="${esc(alt)}">
+<p class="mono"><a href="week-wide.png" download>Wide, 1200 × 630</a> (link previews, newsletter)</p>
+</div>
+<h2>Caption</h2>
+<pre>${esc(caption)}</pre>
+<h2>Alt text</h2>
+<pre>${esc(alt)}</pre>
+<p class="mono">New means the state posted the enforcement letter since last Monday's update. Check each letter before posting: <a href="${SITE}feed.xml">the feed</a> links them newest first.</p>`,
+    }).replaceAll("../../", "../")
+  );
+}
+
 function atom(feed, items) {
   const stamp = (d) => `${d}T12:00:00Z`;
   const entries = items.slice(0, 50).map(({ f, s, letter, found }) => {

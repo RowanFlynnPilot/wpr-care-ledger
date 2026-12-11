@@ -438,7 +438,8 @@ def tip_sheet(L):
         lines += [f"- {who(s)} — {inspection(s)}"
                   + (" · **enforcement action**" if L.doc(s, "enforcement") else "")
                   for s in aged_off]
-    lines += ["", f"[Open the Care Ledger]({SITE}) · figures as of the {ap_date(L.run)} run"]
+    lines += ["", f"[Open the Care Ledger]({SITE}) · [this week's social card and caption]({SITE}social/) "
+                  f"(redrawn when the site deploys) · figures as of the {ap_date(L.run)} run"]
     text = "\n".join(lines) + "\n"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
