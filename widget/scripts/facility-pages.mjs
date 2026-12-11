@@ -11,7 +11,7 @@ import { close as closePagefind, createIndex } from "pagefind";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, facilitySlug as slug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
+  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, facilitySlug as slug, operatorSlug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
   smartTitle, surveyLabel, titleCase, waybackDate, windowStartOf, apNum, andList, licensedOn, unlistedNote, statusLabel, addressCase, sinceArchive,
 } from "../src/ledger.js";
 
@@ -196,16 +196,18 @@ function facilityPage(f) {
   const facts = [
     ["Facility type", type],
     ["Address", `${addressCase(f.address)}, ${city} ${f.zip}`],
-    ["County", county],
+    ["County", `<a href="../../county/${countySlug(f.county)}/">${esc(county)}</a>`, true],
     ["License", f.license],
     ["Status", statusLabel(f.licensure_status)],
-    ["Operator", f.corporate_name ? smartTitle(f.corporate_name) : "—"],
+    operatorOf(f)
+      ? ["Operator", `<a href="../../operator/${operatorOf(f).slug}/">${esc(operatorOf(f).name)}</a> · ${operatorOf(f).facilities.length} facilities`, true]
+      : ["Operator", f.corporate_name ? smartTitle(f.corporate_name) : "—"],
     ["Capacity", f.capacity ? `${f.capacity} beds` : "—"],
     ...(licensedOn(f) ? [["Licensed", fmtDate(licensedOn(f))]] : []),
     ...(f.date_closed ? [["Closed", fmtDate(f.date_closed)]] : []),
     ...(unlistedNote(f) ? [["State listing", unlistedNote(f)]] : []),
   ]
-    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .map(([k, v, html]) => `<div><dt>${esc(k)}</dt><dd>${html ? v : esc(v)}</dd></div>`)
     .join("");
 
   return page({
@@ -391,7 +393,7 @@ function indexPage() {
         .map((f) =>
           `<li><a href="${slug(f)}/">${esc(smartTitle(f.name))}</a> <span class="meta">${esc(titleCase(f.city))}${f.enforcementCount ? ` · <span class="enf">${plural(f.enforcementCount, "enforcement action", "enforcement actions")}</span>` : ""}${f.closed ? " · closed" : ""}</span></li>`)
         .join("\n");
-      return `<h2>${esc(titleCase(c))} County</h2>\n<ul>\n${items}\n</ul>`;
+      return `<h2><a href="../county/${countySlug(c)}/">${esc(titleCase(c))} County</a></h2>\n<ul>\n${items}\n</ul>`;
     })
     .join("\n");
   const html = page({
@@ -400,12 +402,154 @@ function indexPage() {
     path: "facility/",
     feed: LEDGER_FEED,
     body: `<h1>Every facility in The Care Ledger</h1>
-<p class="lede">Every inspection report and enforcement letter since 2023 for the ${db.facilities.length} state-regulated assisted living facilities in ${apNum(db.counties.length)} central Wisconsin counties. <a href="${SITE}">Search them in the interactive ledger</a>.</p>
+<p class="lede">Every inspection report and enforcement letter since 2023 for the ${db.facilities.length} state-regulated assisted living facilities in ${apNum(db.counties.length)} central Wisconsin counties. <a href="${SITE}">Search them in the interactive ledger</a>, or see them <a href="../operator/">by operator</a>.</p>
 <p class="mono">Follow new enforcement actions by RSS: <a href="${SITE}${LEDGER_FEED.path}">all ${apNum(db.counties.length)} counties</a> · ${db.counties.map((c) => `<a href="${SITE}${countyFeed(c).path}">${esc(titleCase(c))}</a>`).join(" · ")}</p>
 ${sections}`,
   });
   // One level shallower than a facility page: fix the relative asset paths.
   return html.replaceAll("../../", "../");
+}
+
+// ------------------------------------------------- operator and county pages
+// The same records grouped two more ways a person searches for them: by
+// who runs the facility and by county. Plain HTML like the facility pages.
+
+// Operators the roster gives two or more facilities, by slug (which merges
+// spelling variants of one corporate name).
+const operators = new Map();
+for (const f of db.facilities) {
+  if (!f.corporate_name) continue;
+  const key = operatorSlug(f.corporate_name);
+  if (!operators.has(key)) operators.set(key, { slug: key, name: smartTitle(f.corporate_name), facilities: [] });
+  operators.get(key).facilities.push(f);
+}
+for (const [key, o] of operators) if (o.facilities.length < 2) operators.delete(key);
+const operatorOf = (f) => (f.corporate_name ? operators.get(operatorSlug(f.corporate_name)) : null);
+const countySlug = (c) => c.toLowerCase().replace(/[^a-z]+/g, "-");
+
+const totals = (list) => ({
+  operating: list.filter((f) => !f.closed).length,
+  inspections: list.reduce((n, f) => n + f.surveys.length, 0),
+  withAction: list.filter((f) => f.enforcementCount).length,
+  actions: list.reduce((n, f) => n + f.enforcementCount, 0),
+  fines: list.reduce((n, f) => n + f.fineTotal, 0),
+});
+
+// One facility as a list row, linked to its page (two levels up from an
+// operator or county page).
+const facilityItem = (f, place) =>
+  `<li><a href="../../facility/${slug(f)}/">${esc(smartTitle(f.name))}</a> <span class="meta">${esc(place(f))} · ${esc(f.typeAbbr)}${f.capacity ? ` · ${esc(f.capacity)} beds` : ""} · ${plural(f.surveys.length, "inspection", "inspections")}${f.enforcementCount ? ` · <span class="enf">${plural(f.enforcementCount, "enforcement action", "enforcement actions")}${f.fineTotal ? `, $${fmtNum(f.fineTotal)}` : ""}</span>` : ""}${f.closed ? ` · closed${f.date_closed ? ` ${esc(fmtDate(f.date_closed))}` : ""}` : ""}</span></li>`;
+
+// Enforcement actions across a set of facilities, newest first, each with
+// its letter.
+function actionList(list, limit) {
+  const rows = list
+    .flatMap((f) => f.surveys.filter((s) => s.hasEnforcement).map((s) => ({ f, s })))
+    .sort((a, b) => b.s.exit_date.localeCompare(a.s.exit_date));
+  const items = rows.slice(0, limit).map(({ f, s }) => {
+    const letter = s.docs.find((d) => d.kind === "enforcement");
+    const sanctions = s.enr.sanctions.filter((x) => SANCTION_LABELS[x]).map((x) => SANCTION_LABELS[x]);
+    return `<li><span class="mono">${esc(fmtDate(s.exit_date))}</span> <a href="../../facility/${slug(f)}/">${esc(smartTitle(f.name))}</a>, ${esc(titleCase(f.city))}: ${esc(surveyLabel(s.survey_type).toLowerCase())}${s.enr.fine ? ` · <span class="fine">$${fmtNum(s.enr.fine)} forfeiture${s.enr.sanctions.includes("Accruing forfeiture") ? " (accruing)" : ""}</span>` : ""}${sanctions.length ? ` · <span class="sanction">${esc(sanctions.join(" · "))}</span>` : ""} · <a href="../../${esc(letter.path)}">enforcement action (PDF)</a>${s.expired_from_state ? ` <span class="held-note">held in the ledger</span>` : ""}</li>`;
+  });
+  return { total: rows.length, html: `<ul class="near">\n${items.join("\n")}\n</ul>` };
+}
+
+function operatorPage(o) {
+  const t = totals(o.facilities);
+  const counties = [...new Set(o.facilities.map((f) => f.county))].sort().map(titleCase);
+  const n = o.facilities.length;
+  const record =
+    `${plural(t.inspections, "state inspection", "state inspections")} and ` +
+    (t.actions ? plural(t.actions, "enforcement action", "enforcement actions") : "no enforcement actions") +
+    (t.fines ? ` ($${fmtNum(t.fines)} in fines assessed)` : "") +
+    ` on record ${sinceArchive(db.countyStart, [...new Set(o.facilities.map((f) => f.county))].sort())}`;
+  const actions = actionList(o.facilities, 200);
+  const sorted = [...o.facilities].sort((a, b) => a.name.localeCompare(b.name));
+  return page({
+    title: `${o.name}: inspection and enforcement records for ${n} facilities | The Care Ledger`,
+    description: `${o.name} is the operator of record for ${n} assisted living facilities in ${andList(counties)} ${counties.length === 1 ? "County" : "counties"}, Wisconsin: ${record}. Kept by Wausau Pilot & Review.`,
+    path: `operator/${o.slug}/`,
+    feed: LEDGER_FEED,
+    body: `<article>
+<h1>${esc(o.name)}</h1>
+<p class="meta">Operator · ${n} facilities in the ledger${t.operating < n ? ` (${t.operating} operating)` : ""} · ${esc(andList(counties))} ${counties.length === 1 ? "County" : "counties"}</p>
+<p class="lede">The state's roster names ${esc(o.name)} as the operator of ${apNum(n)} assisted living facilities in the ${apNum(db.counties.length)} counties the ledger covers. Together they have ${esc(record)}. ${t.withAction === n ? `${n === 2 ? "Both" : `All ${apNum(n)}`} have at least one enforcement action.` : t.withAction ? `${apNum(t.withAction).replace(/^./, (c) => c.toUpperCase())} of the ${apNum(n)} ${t.withAction === 1 ? "has" : "have"} at least one enforcement action.` : ""}</p>
+<p><a class="open" href="${SITE}#q=${encodeURIComponent(o.facilities[0].corporate_name)}">Open in the interactive Care Ledger</a></p>
+<h2>Facilities</h2>
+<ul class="near">
+${sorted.map((f) => facilityItem(f, (x) => `${titleCase(x.city)}, ${titleCase(x.county)} County`)).join("\n")}
+</ul>
+${actions.total ? `<h2>Enforcement actions</h2>\n${actions.html}` : ""}
+<h2>About this page</h2>
+<p>An operator here is the corporate name on the state's roster. The ledger covers nine central Wisconsin counties only, so facilities the same operator runs elsewhere are not counted, and totals are not a ranking: a larger operator has more inspections. Fines are the amounts the state's letters assess; some are later reduced or appealed. <a href="${SITE}about/">How the Care Ledger works</a>.</p>
+<p>Know something about these facilities? <a href="${esc(TIP_URL)}">Tell Wausau Pilot &amp; Review's reporters</a></p>
+<p class="mono"><a href="../">All operators</a> · <a href="../../facility/">All ${db.facilities.length} facilities</a></p>
+</article>`,
+  });
+}
+
+function operatorIndexPage() {
+  const rows = [...operators.values()]
+    .sort((a, b) => b.facilities.length - a.facilities.length || a.name.localeCompare(b.name))
+    .map((o) => {
+      const t = totals(o.facilities);
+      return `<li><a href="${o.slug}/">${esc(o.name)}</a> <span class="meta">${o.facilities.length} facilities${t.actions ? ` · <span class="enf">${plural(t.actions, "enforcement action", "enforcement actions")}${t.fines ? `, $${fmtNum(t.fines)}` : ""}</span>` : ""}</span></li>`;
+    })
+    .join("\n");
+  return page({
+    title: "Assisted living operators in central Wisconsin: inspection records | The Care Ledger",
+    description: `Inspection and enforcement records for the ${operators.size} operators that run two or more assisted living facilities in Marathon County and the eight counties around it, kept by Wausau Pilot & Review.`,
+    path: "operator/",
+    feed: LEDGER_FEED,
+    body: `<h1>Operators in The Care Ledger</h1>
+<p class="lede">The ${operators.size} operators the state's roster names for two or more assisted living facilities in the ledger's ${apNum(db.counties.length)} counties, largest first. Counts cover those counties only and are not a ranking: a larger operator has more inspections.</p>
+<ul class="near">
+${rows}
+</ul>
+<p class="mono"><a href="../facility/">All ${db.facilities.length} facilities</a></p>`,
+  }).replaceAll("../../", "../");
+}
+
+function countyPage(c) {
+  const list = db.facilities.filter((f) => f.county === c).sort((a, b) => a.name.localeCompare(b.name));
+  const t = totals(list);
+  const name = titleCase(c);
+  const since = fmtDate(windowStartOf(db.countyStart[c]));
+  const share = Math.round((100 * t.withAction) / list.length);
+  // Facilities cited at least once in each category, as the widget's chart counts.
+  const cats = db.categories
+    .map((cat) => [cat, list.filter((f) => f.categories.has(cat)).length])
+    .filter(([, k]) => k)
+    .sort((a, b) => b[1] - a[1]);
+  const actions = actionList(list, 15);
+  const ops = [...operators.values()].filter((o) => o.facilities.some((f) => f.county === c));
+  return page({
+    title: `${name} County assisted living: inspection and enforcement records | The Care Ledger`,
+    description: `State inspection and enforcement records for the ${list.length} assisted living facilities in ${name} County, Wisconsin, since ${since}: ${plural(t.actions, "enforcement action", "enforcement actions")} at ${t.withAction} facilities${t.fines ? `, $${fmtNum(t.fines)} in fines assessed` : ""}. Kept by Wausau Pilot & Review.`,
+    path: `county/${countySlug(c)}/`,
+    feed: countyFeed(c),
+    body: `<article>
+<h1>${esc(name)} County assisted living</h1>
+<p class="meta">${list.length} facilities in the ledger (${t.operating} operating) · records since ${esc(since)}</p>
+<p class="lede">The ledger holds the state's inspection records since ${esc(since)} for the ${plural(list.length, "state-regulated assisted living facility", "state-regulated assisted living facilities")} in ${esc(name)} County:${plural(t.inspections, "inspection", "inspections")} and ${plural(t.actions, "enforcement action", "enforcement actions")}${t.fines ? `, with $${fmtNum(t.fines)} in fines assessed` : ""}. ${t.withAction} of the ${list.length} facilities (${share}%) have at least one enforcement action.</p>
+<p><a class="open" href="${SITE}#county=${esc(name)}">Open ${esc(name)} County in the interactive Care Ledger</a></p>
+${cats.length ? `<h2>What inspectors cite</h2>
+<ul class="near">
+${cats.map(([cat, k]) => `<li>${esc(cat)} <span class="meta">${plural(k, "facility", "facilities")} cited at least once</span></li>`).join("\n")}
+</ul>` : ""}
+${actions.total ? `<h2>Latest enforcement actions</h2>\n${actions.html}${actions.total > 15 ? `\n<p class="mono">The 15 most recent of ${actions.total}. Each facility's page lists all of its own.</p>` : ""}` : ""}
+<h2>Facilities</h2>
+<ul class="near">
+${list.map((f) => facilityItem(f, (x) => titleCase(x.city))).join("\n")}
+</ul>
+${ops.length ? `<h2>Operators with two or more facilities</h2>
+<ul class="near">
+${ops.sort((a, b) => a.name.localeCompare(b.name)).map((o) => `<li><a href="../../operator/${o.slug}/">${esc(o.name)}</a> <span class="meta">${o.facilities.filter((f) => f.county === c).length} here, ${o.facilities.length} in the ledger</span></li>`).join("\n")}
+</ul>` : ""}
+<p class="mono">Follow new enforcement actions in ${esc(name)} County by <a href="${SITE}${countyFeed(c).path}">RSS</a> · Other counties: ${db.counties.filter((x) => x !== c).map((x) => `<a href="../${countySlug(x)}/">${esc(titleCase(x))}</a>`).join(" · ")}</p>
+<p>Know something about a facility here? <a href="${esc(TIP_URL)}">Tell Wausau Pilot &amp; Review's reporters</a></p>
+</article>`,
+  });
 }
 
 let written = 0;
@@ -439,6 +583,15 @@ writeFileSync(
 writeFileSync(join(dist, "facility", "index.html"), indexPage());
 mkdirSync(join(dist, "about"), { recursive: true });
 writeFileSync(join(dist, "about", "index.html"), aboutPage());
+for (const o of operators.values()) {
+  mkdirSync(join(dist, "operator", o.slug), { recursive: true });
+  writeFileSync(join(dist, "operator", o.slug, "index.html"), operatorPage(o));
+}
+writeFileSync(join(dist, "operator", "index.html"), operatorIndexPage());
+for (const c of db.counties) {
+  mkdirSync(join(dist, "county", countySlug(c)), { recursive: true });
+  writeFileSync(join(dist, "county", countySlug(c), "index.html"), countyPage(c));
+}
 
 // The ledger described as a schema.org Dataset on its main page, for
 // Google Dataset Search, where researchers and reporters look for public
@@ -552,6 +705,10 @@ const changedOn = (f) =>
 const entries = [
   [SITE, db.lastUpdated], [`${SITE}about/`, db.lastUpdated], [`${SITE}facility/`, db.lastUpdated],
   ...db.facilities.map((f) => [`${SITE}facility/${slug(f)}/`, changedOn(f)]),
+  [`${SITE}operator/`, db.lastUpdated],
+  // A group page changes when any of its facilities' records does.
+  ...[...operators.values()].map((o) => [`${SITE}operator/${o.slug}/`, o.facilities.map(changedOn).sort().at(-1)]),
+  ...db.counties.map((c) => [`${SITE}county/${countySlug(c)}/`, db.facilities.filter((f) => f.county === c).map(changedOn).sort().at(-1)]),
 ];
 const urls = entries.map(([u]) => u);
 writeFileSync(

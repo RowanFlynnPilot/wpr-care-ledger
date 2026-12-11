@@ -438,6 +438,14 @@ export function facilitySlug(f) {
   return `${name.replace(/^-|-$/g, "")}-${f.license}`;
 }
 
+/* An operator's static page: operator/<name>/, for each corporate name the
+   roster gives two or more facilities. Spelling variants of one name
+   ("Clarity Care Inc" / "CLARITY CARE INC") share a slug, so they share a
+   page. */
+export function operatorSlug(name) {
+  return smartTitle(name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 /* Where "Support this work" goes: the page wausaupilotandreview.com itself
    links as its support page. utm_source lets WPR count what the ledger
    brings in. */

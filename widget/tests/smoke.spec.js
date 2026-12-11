@@ -216,7 +216,16 @@ test("static facility page, index, feeds and sitemap", async ({ page, request })
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How the Care Ledger works");
   await expect(page.getByRole("heading", { name: "Facilities CSV" })).toBeVisible();
 
-  for (const path of ["facility/", "about/", "feed.xml", "feed/marathon.xml", "sitemap.xml"]) {
+  // The same records by operator and by county, linked from the facility.
+  await page.goto("./operator/care-partners-assisted-living-llc/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Care Partners Assisted Living LLC");
+  await expect(page.getByRole("heading", { name: "Enforcement actions" })).toBeVisible();
+  await page.locator("ul.near a").first().click();
+  await expect(page).toHaveURL(/\/facility\/care-partners-/);
+  await page.locator('dl.facts a[href*="/county/"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("County assisted living");
+
+  for (const path of ["facility/", "about/", "operator/", "county/wood/", "feed.xml", "feed/marathon.xml", "sitemap.xml"]) {
     const res = await request.get(`./${path}`);
     expect(res.status(), path).toBe(200);
   }

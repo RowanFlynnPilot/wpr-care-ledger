@@ -3,6 +3,7 @@ import {
   DOC_LABELS,
   SUPPORT_URL,
   TIP_URL,
+  operatorSlug,
   catSlug,
   findCategory,
   revisionChanges,
@@ -843,7 +844,16 @@ export default function App() {
                 {" "}
                 · <strong>${fmtNum(operatorBrief.fines)} assessed</strong>
               </>
-            )}
+            )}{" "}
+            ·{" "}
+            <a
+              href={`${LEDGER_URL}operator/${operatorSlug(operatorBrief.name)}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="A permanent page for this operator, to share or bookmark"
+            >
+              Page for this operator
+            </a>
           </p>
         </aside>
       )}

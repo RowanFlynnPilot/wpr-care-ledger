@@ -15,6 +15,8 @@ const STATES = [
   ["the single-facility embed", "./?facility=15955", "h1"],
   ["a facility page", "./facility/the-waterford-at-colby-0015955/", "h1"],
   ["the methodology page", "./about/", "h1"],
+  ["an operator page", "./operator/care-partners-assisted-living-llc/", "h1"],
+  ["a county page", "./county/wood/", "h1"],
 ];
 
 for (const [name, path, ready] of STATES) {

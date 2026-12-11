@@ -763,6 +763,18 @@ ledger" means, how far back each county goes, what the figures mean and
 don't, revisions, archive.org copies, maps, limits, a data dictionary for
 both CSVs, corrections — every count computed from the data; linked from
 the widget's "About this data" paragraph and every page's footer);
+`dist/operator/<name>/` for each operator the roster gives two or more
+facilities (55 on 2026-12-11; `operatorSlug()` in ledger.js, which merges
+spelling variants of one corporate name) — its facilities, totals and
+every enforcement action with its letter, plus a note that counts cover
+the nine counties only and are not a ranking — with `dist/operator/`
+listing them; and `dist/county/<name>/` for each county: totals, the
+share of facilities with an enforcement action, what inspectors cite,
+the 15 latest enforcement actions, every facility, its operators, its
+feed. Facility pages link their county and operator; the widget's
+operator brief links "Page for this operator"; all are in the sitemap
+(lastmod = the latest change among their facilities) and the smoke and
+accessibility tests;
 it also writes into `dist/index.html` a canonical link and a schema.org
 `Dataset` (JSON-LD: description, creator, temporal and spatial coverage,
 `dateModified` from the data, the JSON files as downloads) for Google
