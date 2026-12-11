@@ -2778,6 +2778,17 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
               >
                 Page for this facility
               </a>
+              {!f.closed && (
+                <a
+                  className="page-copy"
+                  href={`${LEDGER_URL}facility/${facilitySlug(f)}/tour/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="A printable sheet of questions built from this facility's record"
+                >
+                  Questions to ask on a tour
+                </a>
+              )}
               {onCompare && (comparing || !compareFull) && (
                 <button
                   type="button"

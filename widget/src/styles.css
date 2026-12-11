@@ -2125,11 +2125,15 @@ mark {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 16px;
+  gap: 0 16px; /* the links' own padding spaces the rows */
 }
 
+/* Each a 24px-tall tap target (WCAG 2.5.8): the row wraps to several
+   lines on a phone and in the single-facility embed. */
 .state-link > * {
   white-space: nowrap;
+  display: inline-block;
+  padding: 5px 0 !important;
 }
 
 /* The newsroom's tip page: one quiet line under the record's links. */

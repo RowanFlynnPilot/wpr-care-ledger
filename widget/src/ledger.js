@@ -244,6 +244,116 @@ export function repeatSummary(citations) {
     .join(" · ");
 }
 
+/* Questions for a family to ask on a tour, built from the facility's own
+   record: [{ why, ask }] — `why` states what the record shows, `ask` is the
+   question. Nothing here judges the facility: a citation is what the state
+   found at the time, and the question asks what has changed. `byLicense`
+   resolves other licenses at the same address. */
+const CATEGORY_QUESTIONS = {
+  "Care and service plans": "How often is each resident's care plan reviewed, and who is told when a resident's needs change?",
+  Medications: "How are medications given and tracked, and what happens after a medication error?",
+  "Building, cleanliness and food": "What has changed in cleaning, maintenance or food handling since then?",
+  "Fire safety and evacuation": "How often are fire drills held, and can every resident be evacuated with the staff on duty at night?",
+  "Resident rights": "How are residents' rights explained, and how does a resident or family raise a concern?",
+  "Staff training and background checks": "What training does a caregiver finish before working alone, and are background checks current for all staff?",
+  "Staffing and supervision": "How many caregivers are on each shift, including nights and weekends?",
+  "Abuse, neglect and incident reporting": "How are incidents investigated and reported, and when is the family told?",
+  "Records and administration": "Who keeps residents' records up to date, and may a family see them?",
+};
+
+export function tourQuestions(f, byLicense, since) {
+  const out = [];
+  const actions = f.surveys.filter((s) => s.hasEnforcement);
+  const times = (n, one, many) => `${apNum(n)} ${n === 1 ? one : many}`;
+  if (!f.surveys.length) {
+    out.push({
+      why: `The ledger holds no state inspection of this facility since ${since}.`,
+      ask: "When did the state last inspect, and may I see the report?",
+    });
+  } else if (!actions.length) {
+    out.push({
+      why: `The state has taken no enforcement action here since ${since}, across ${times(f.surveys.length, "inspection", "inspections")}.`,
+      ask: "May I see your most recent state inspection report?",
+    });
+  } else {
+    out.push({
+      why: `The state has taken ${times(actions.length, "enforcement action", "enforcement actions")} here since ${since}, most recently after an inspection that ended ${fmtDate(actions[0].exit_date)}${f.fineTotal ? `, and has assessed $${fmtNum(f.fineTotal)} in fines` : ""}.`,
+      ask: "What was done to correct the problems, and has the state confirmed the corrections?",
+    });
+  }
+  const ban = f.surveys.find((s) => s.enr.sanctions.some((x) => x.startsWith("Admissions ban")));
+  if (ban) {
+    out.push({
+      why: `After an inspection that ended ${fmtDate(ban.exit_date)}, the state ordered the facility not to admit new residents.`,
+      ask: "Is that order still in effect, and what did the state require before lifting it?",
+    });
+  }
+  const substantiated = f.surveys.reduce((n, s) => n + (s.enr.substantiated || 0), 0);
+  if (substantiated) {
+    out.push({
+      why: `Inspectors substantiated ${times(substantiated, "complaint", "complaints")}.`,
+      ask: "What changed afterward, and how do you handle a complaint from a resident or family today?",
+    });
+  }
+  const repeats = f.surveys.flatMap((s) => s.enr.citations.filter((c) => c.repeat));
+  if (repeats.length) {
+    const titles = [...new Set(repeats.map((c) => c.title.replace(/[.:]\s*$/, "")))];
+    out.push({
+      why: `Inspectors called ${times(repeats.length, "citation a repeat", "citations repeats")} of an earlier one (${titles.slice(0, 3).join("; ")}${titles.length > 3 ? "; and others" : ""}).`,
+      ask: "Why did the problem come back, and what is different now?",
+    });
+  }
+  // One question per category cited, most recent first.
+  const cited = new Map();
+  for (const s of f.surveys) {
+    for (const c of s.enr.citations) {
+      const k = cited.get(c.category) || { years: new Set(), latest: "" };
+      k.years.add(s.exit_date.slice(0, 4));
+      if (s.exit_date > k.latest) k.latest = s.exit_date;
+      cited.set(c.category, k);
+    }
+  }
+  // The four most recent get their own question; the rest share one, so a
+  // long record still prints on a sheet.
+  const ordered = [...cited]
+    .filter(([category]) => CATEGORY_QUESTIONS[category])
+    .sort((a, b) => b[1].latest.localeCompare(a[1].latest));
+  for (const [category, k] of ordered.slice(0, 4)) {
+    out.push({
+      why: `The state cited this facility for ${category.toLowerCase()} in ${andList([...k.years].sort())}.`,
+      ask: CATEGORY_QUESTIONS[category],
+    });
+  }
+  if (ordered.length > 4) {
+    out.push({
+      why: `The state also cited it for ${andList(ordered.slice(4).map(([category]) => category.toLowerCase()))}.`,
+      ask: "What has changed in each of these areas?",
+    });
+  }
+  const before = f.siblings.map((l) => byLicense[l]).filter((o) => o && o.closed);
+  if (before.length) {
+    const o = before[0];
+    out.push({
+      why: `A different license, ${smartTitle(o.name)}${o.corporate_name ? ` (${smartTitle(o.corporate_name)})` : ""}, operated at this address${o.date_closed ? ` until ${fmtDate(o.date_closed)}` : ""}.`,
+      ask: "What changed with the new license: the owners, the managers, the staff?",
+    });
+  } else if (f.probationary) {
+    out.push({
+      why: "This facility holds a probationary license, the standard license for a facility's first year. It is not a penalty.",
+      ask: "When do you expect the state's first full inspection?",
+    });
+  }
+  return out;
+}
+
+/* Worth asking anywhere, whatever the record shows. */
+export const TOUR_BASICS = [
+  "How many caregivers are on duty overnight, and how many residents does each look after?",
+  "What happens if my family member's needs increase? Could they stay?",
+  "What does the monthly rate include, and what costs extra?",
+  "Who do I call with a concern, and how soon will I hear back?",
+];
+
 /* ----------------------------------------------------------------- shaping */
 
 export function shape(facilitiesObj, surveysObj, enrichmentObj, waybackObj, geocodesObj) {

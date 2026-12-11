@@ -254,6 +254,16 @@ test("static facility page, index, feeds and sitemap", async ({ page, request })
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How the Care Ledger works");
   await expect(page.getByRole("heading", { name: "Facilities CSV" })).toBeVisible();
 
+  // Its printable tour sheet: questions from its own record, then the basics.
+  await page.goto(`./facility/the-waterford-at-colby-${WATERFORD}/`);
+  await page.getByRole("link", { name: /Questions to ask on a tour/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Questions to ask on a tour");
+  await expect(page.locator("ol.tour").first()).toContainText("has taken three enforcement actions here since July 12, 2023");
+  await expect(page.locator("ol.tour").first()).toContainText("medications");
+  await expect(page.locator("ol.tour").last().locator("li")).toHaveCount(4);
+  await expect(page.locator("header img.seal")).toHaveJSProperty("complete", true); // deeper page, same assets
+  expect(await page.locator("header img.seal").evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+
   // The same records by operator and by county, linked from the facility.
   await page.goto("./operator/care-partners-assisted-living-llc/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Care Partners Assisted Living LLC");

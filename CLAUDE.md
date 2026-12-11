@@ -797,6 +797,21 @@ feed. Facility pages link their county and operator; the widget's
 operator brief links "Page for this operator"; all are in the sitemap
 (lastmod = the latest change among their facilities) and the smoke and
 accessibility tests;
+`dist/facility/<slug>/tour/` for every operating facility — "Questions
+to ask on a tour", a printable sheet (`tourPage()`; Print button, ruled
+space under each question, print CSS). `tourQuestions()` in ledger.js
+builds `{why, ask}` pairs from the record: enforcement actions and fines
+(or none, or no inspection on record), an admissions ban, substantiated
+complaints, repeat deficiencies, one question for each of the four most
+recently cited categories (`CATEGORY_QUESTIONS`) with the rest sharing
+one, a closed license at the same address, a probationary license — then
+`TOUR_BASICS`, four questions worth asking anywhere. `why` states what
+the record shows; `ask` asks what has changed; the sheet says a citation
+is what the state found at the time and that it is not a rating. A
+license newer than its county's archive reads "since it was licensed
+…". Linked from the facility page and each open record ("Questions to
+ask on a tour"); not in the sitemap. The record's link row now pads
+every link to a 24px tap target (the added link made the row wrap);
 `dist/explainer/how-a-record-disappears/` — a scroll-told explainer
 (`explainerPage()`): one real facility's record (`STORY_LICENSE`, Acorn
 Hill) as a sticky SVG timeline with two lanes, the state's search and

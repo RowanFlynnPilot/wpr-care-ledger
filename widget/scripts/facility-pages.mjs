@@ -11,7 +11,7 @@ import { close as closePagefind, createIndex } from "pagefind";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, repeatSummary, facilitySlug as slug, operatorSlug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
+  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, repeatSummary, tourQuestions, TOUR_BASICS, facilitySlug as slug, operatorSlug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
   smartTitle, surveyLabel, titleCase, waybackDate, windowStartOf, apNum, andList, licensedOn, unlistedNote, statusLabel, addressCase, sinceArchive,
 } from "../src/ledger.js";
 
@@ -223,7 +223,7 @@ function facilityPage(f) {
 <h1>${esc(name)}</h1>
 <p class="meta">${esc(f.typeAbbr)} · ${esc(city)}, ${esc(county)} County · license ${esc(f.license)}${f.closed ? " · closed" : ""}</p>
 <p class="lede">${esc(name)} has ${esc(record)}${f.heldCount ? `, including ${plural(f.heldCount, "record", "records")} the state no longer lists` : ""}.</p>
-<p><a class="open" href="${SITE}#lic=${esc(f.license)}">Open in the interactive Care Ledger</a></p>
+<p><a class="open" href="${SITE}#lic=${esc(f.license)}">Open in the interactive Care Ledger</a>${f.closed ? "" : ` &nbsp; <a href="tour/">Questions to ask on a tour (printable)</a>`}</p>
 <h2>Facility</h2>
 <dl class="facts">${facts}</dl>
 ${f.point ? `<figure class="locator">${locatorSvg(basemap, f, 260)}<figcaption class="mono">${esc(county)} County, among the nine counties in the ledger. Location from the state roster's address, placed by the U.S. Census Bureau's geocoder.</figcaption></figure>` : ""}
@@ -235,6 +235,51 @@ ${surveys ? `<ol class="timeline">\n${surveys}\n</ol>` : `<p>No inspection recor
 <p class="mono"><a href="../">All ${db.facilities.length} facilities</a></p>
 </article>`,
   });
+}
+
+// "Questions to ask on a tour": one printable sheet per operating facility,
+// facility/<slug>/tour/, its questions built from that facility's record
+// (tourQuestions() in ledger.js) with room to write the answers.
+function tourPage(f) {
+  const name = smartTitle(f.name);
+  const city = titleCase(f.city);
+  // A license newer than the county's archive has no record before it.
+  const start = windowStartOf(db.countyStart[f.county]);
+  const since = licensedOn(f) > start ? `it was licensed ${fmtDate(licensedOn(f))}` : fmtDate(start);
+  const questions = tourQuestions(f, db.byLicense, since);
+  const item = (why, ask) => `<li>${why ? `<p class="why">${esc(why)}</p>` : ""}<p class="ask">${esc(ask)}</p><div class="write" aria-hidden="true"></div></li>`;
+  const head = `<style>
+.tour{list-style:none;margin:0;padding:0}
+.tour li{padding:12px 0 4px;border-top:1px solid var(--line);break-inside:avoid}
+.tour .why{margin:0 0 2px;font-size:13.5px;color:var(--soft)}
+.tour .ask{margin:0;font-weight:700;font-size:16px}
+.tour .write{height:34px;border-bottom:1px solid #9a9a9a;margin:0 0 6px}
+.print{font:600 13px/1 Oswald,"Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--ink);border:1px solid var(--ink);padding:9px 14px;cursor:pointer;margin-left:8px}
+@media print{.noprint,footer p:nth-child(n+2){display:none}main{padding:0}.tour .write{height:44px}a{color:inherit;text-decoration:none}}
+</style>`;
+  return page({
+    title: `Questions to ask on a tour of ${name} (${city}) | The Care Ledger`,
+    description: `A printable sheet of questions to ask when visiting ${name} in ${city}, Wisconsin, built from its state inspection record.`,
+    path: `facility/${slug(f)}/tour/`,
+    feed: countyFeed(f.county),
+    image: `og/${slug(f)}.png`,
+    head,
+    body: `<article>
+<h1>Questions to ask on a tour</h1>
+<p class="meta">${esc(name)} · ${esc(addressCase(f.address))}, ${esc(city)} · ${esc(TYPE_FULL[f.typeAbbr] || f.typeAbbr)}${f.capacity ? ` · ${esc(f.capacity)} beds` : ""}</p>
+<p class="lede">A sheet to take with you. The first questions come from this facility's state inspection record as of ${esc(fmtDate(db.lastUpdated))}; the rest are worth asking anywhere.</p>
+<p class="noprint"><a class="open" href="../">See the full record</a><button class="print" type="button" onclick="window.print()">Print this sheet</button></p>
+<h2>From this facility's record</h2>
+<ol class="tour">
+${questions.map((q) => item(q.why, q.ask)).join("\n")}
+</ol>
+<h2>Worth asking anywhere</h2>
+<ol class="tour">
+${TOUR_BASICS.map((q) => item("", q)).join("\n")}
+</ol>
+<p class="mono">A citation is what the state found at the time; the problem may since have been corrected, which is what the questions ask. This sheet is not a rating. Records: Wisconsin Division of Quality Assurance, kept by Wausau Pilot &amp; Review's Care Ledger, ${esc(SITE.replace(/^https:\/\//, ""))}facility/${esc(slug(f))}/</p>
+</article>`,
+  }).replaceAll("../../", "../../../");
 }
 
 // The nearest operating facilities, linked: for a family comparing
@@ -700,6 +745,10 @@ for (const f of db.facilities) {
   const dir = join(dist, "facility", slug(f));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), facilityPage(f));
+  if (!f.closed) {
+    mkdirSync(join(dir, "tour"), { recursive: true });
+    writeFileSync(join(dir, "tour", "index.html"), tourPage(f));
+  }
   written++;
 }
 

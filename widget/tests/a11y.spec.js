@@ -18,6 +18,7 @@ const STATES = [
   ["the methodology page", "./about/", "h1"],
   ["an operator page", "./operator/care-partners-assisted-living-llc/", "h1"],
   ["a county page", "./county/wood/", "h1"],
+  ["a tour sheet", "./facility/wellington-place-at-rib-mountain-0018302/tour/", "ol.tour"],
   ["the explainer", "./explainer/how-a-record-disappears/", "#story-svg"],
 ];
 
