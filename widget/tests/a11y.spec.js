@@ -12,6 +12,7 @@ const STATES = [
   ["an open record", "./#lic=0015955", ".row.is-open .timeline"],
   ["report search results", "./#text=fall", ".report-hit"],
   ["the map", "./#view=map", ".map-dot"],
+  ["a comparison", "./#compare=0015955,0018302,0016344", ".compare table"],
   ["the single-facility embed", "./?facility=15955", "h1"],
   ["a facility page", "./facility/the-waterford-at-colby-0015955/", "h1"],
   ["the methodology page", "./about/", "h1"],

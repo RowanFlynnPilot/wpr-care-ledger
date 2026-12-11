@@ -748,6 +748,16 @@ Pagefind silently kept one — and the build fails if the index's page
 count differs from the reports sent. The dek and the methodology page say a
 match means the words appear, not that it happened there. Not
 available in `npm run dev` (the index is built after the bundle).
+Compare: each open record's link row has "Compare" (pressed: "Remove
+from comparison"); up to three (`COMPARE_MAX`) show side by side in
+`CompareTable` above the list — type, location, beds, status, licensed,
+operator, records since, inspections, enforcement actions and fines
+(red when any), complaints substantiated, repeat deficiencies, latest
+inspection, categories cited — each name opening its record, with a
+note that the figures are not a rating. `#compare=<lic>,<lic>` links
+one (embed.js forwards it; the URL carries it once two are picked). The
+table is fixed-layout, at least 520px, and scrolls inside its own box on
+a phone, never the page.
 Cross-links and deep links scroll the opened record into view
 (standalone only). A print stylesheet hides interactive chrome and keeps
 records intact across page breaks.
@@ -912,6 +922,14 @@ then bundles them into `dist/`, so **the Pages artifact is just
   a newer license — from the widget's own `shape()`, so print and tool
   agree. Run it the morning a story publishes, after the latest Monday
   update.
+- Year in review: `cd widget; npm run year` (or `npm run year -- 2025`)
+  prints one year beside the year before, an inspection counted in the
+  year it ended: inspections, enforcement actions, fines, complaints,
+  citations and repeats, bans, revocations; by county; largest
+  forfeitures; facilities and operators with the most actions; citation
+  categories; closures, first licenses (flagging one at a closed
+  facility's address), and what the state stopped showing. 2024 onward
+  are whole years; the current year is still filling in, and says so.
 - Map locations: `python pipeline/geocode.py` (new or moved facilities
   only; idempotent)
 - Internet Archive copies: `python pipeline/seed_wayback.py` (needs

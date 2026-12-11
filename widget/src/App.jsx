@@ -284,6 +284,10 @@ export default function App() {
   const [reportText, setReportText] = useState(""); // the Reports view's search
   // A facility to show on the map, set by a record's "Show on the map".
   const [mapFocus, setMapFocus] = useState(null);
+  // Up to three facilities picked to compare side by side (licenses).
+  const [compare, setCompare] = useState([]);
+  const toggleCompare = (lic) =>
+    setCompare((c) => (c.includes(lic) ? c.filter((x) => x !== lic) : c.length < COMPARE_MAX ? [...c, lic] : c));
   // Rows rendered: the first PAGE, then more on request. All 279 at once
   // made the embedded frame ~30,000px tall — a reader had to scroll past
   // every facility to reach the rest of the article.
@@ -394,7 +398,10 @@ export default function App() {
         if (i > 0) p[part.slice(0, i)] = safeDecode(part.slice(i + 1).replace(/\+/g, " "));
       }
       const lic = /^[0-9A-Za-z]+$/.test(p.lic || "") ? p.lic : null;
-      if (!lic && !p.q && !p.county && !p.cat && !p.view && !p.text) return;
+      if (!lic && !p.q && !p.county && !p.cat && !p.view && !p.text && !p.compare) return;
+      if (p.compare) {
+        setCompare([...new Set(p.compare.split(","))].filter((x) => db.byLicense[x]).slice(0, COMPARE_MAX));
+      }
       setLens("all");
       setType("ALL");
       setCounty((p.county && db.counties.find((x) => x === p.county.toUpperCase())) || "ALL");
@@ -447,13 +454,14 @@ export default function App() {
           q && `q=${encodeURIComponent(q)}`,
           view === "map" && "view=map",
           view === "reports" && (reportText.trim() ? `text=${encodeURIComponent(reportText.trim())}` : "view=reports"),
+          compare.length > 1 && `compare=${compare.join(",")}`,
         ].filter(Boolean);
     window.history.replaceState(
       null,
       "",
       parts.length ? `#${parts.join("&")}` : window.location.pathname + window.location.search
     );
-  }, [open, query, county, category, view, reportText, db]);
+  }, [open, query, county, category, view, reportText, compare, db]);
 
   // The county filter scopes everything: stats, chart, list. The rest of
   // the narrowing (search, type, closed toggle, lens) applies to the list.
@@ -924,6 +932,16 @@ export default function App() {
         )}
       </div>
 
+      {compare.length > 0 && (
+        <CompareTable
+          facilities={compare.map((lic) => db.byLicense[lic])}
+          db={db}
+          onOpen={crossLink}
+          onRemove={toggleCompare}
+          onClear={() => setCompare([])}
+        />
+      )}
+
       {view === "reports" && list.length > 0 && (
         <ReportSearch
           facilities={list}
@@ -958,6 +976,9 @@ export default function App() {
             onCrossLink={crossLink}
             onOperator={showOperator}
             onShowOnMap={showOnMap}
+            onCompare={toggleCompare}
+            comparing={compare.includes(f.license)}
+            compareFull={compare.length >= COMPARE_MAX}
           />
         ))}
         {view === "list" && list.length > shown && (
@@ -2274,7 +2295,89 @@ function FacilityEmbed({ db, license, stale }) {
 
 /* ------------------------------------------------------------ facility row */
 
-function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOperator, onShowOnMap }) {
+const COMPARE_MAX = 3;
+
+/* Two or three facilities side by side, for a family choosing between
+   them: the same figures each record shows, nothing ranked or scored. */
+function CompareTable({ facilities, db, onOpen, onRemove, onClear }) {
+  const rows = [
+    ["Type", (f) => TYPE_FULL[f.typeAbbr] || f.typeAbbr],
+    ["Location", (f) => `${titleCase(f.city)}, ${titleCase(f.county)} County`],
+    ["Capacity", (f) => (f.capacity ? `${f.capacity} beds` : "—")],
+    ["Status", (f) => statusLabel(f.licensure_status)],
+    ["Licensed", (f) => (licensedOn(f) ? fmtDate(licensedOn(f)) : "—")],
+    ["Operator", (f) => (f.corporate_name ? smartTitle(f.corporate_name) : "—")],
+    ["Records since", (f) => fmtDate(windowStartOf(db.countyStart[f.county]))],
+    ["Inspections on record", (f) => f.surveys.length],
+    ["Enforcement actions", (f) => f.enforcementCount, "enf"],
+    ["Fines assessed", (f) => (f.fineTotal ? `$${fmtNum(f.fineTotal)}` : "$0"), "enf"],
+    ["Complaints substantiated", (f) => f.surveys.reduce((n, s) => n + (s.enr.substantiated || 0), 0)],
+    ["Repeat deficiencies", (f) => f.repeatCount],
+    ["Latest inspection", (f) => (f.latest ? fmtDate(f.latest) : "None on record")],
+    ["Cited for", (f) => [...f.categories].sort().join("; ") || "Nothing on record"],
+  ];
+  return (
+    <section className="compare" aria-labelledby="compare-h">
+      <div className="compare-head">
+        <h3 id="compare-h">Compare facilities</h3>
+        <button type="button" className="clear-filters" onClick={onClear}>
+          Clear comparison
+        </button>
+      </div>
+      {facilities.length < 2 && (
+        <p className="report-dek">
+          Open another facility&rsquo;s record and choose &ldquo;Compare&rdquo; to see it beside this one, up to{" "}
+          {apNum(COMPARE_MAX)}.
+        </p>
+      )}
+      <div className="compare-scroll" role="group" aria-label="Comparison table" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <td />
+              {facilities.map((f) => (
+                <th key={f.license} scope="col">
+                  <button type="button" className="report-facility" onClick={() => onOpen(f.license)}>
+                    {smartTitle(f.name)}
+                  </button>
+                  <button
+                    type="button"
+                    className="compare-remove"
+                    aria-label={`Remove ${smartTitle(f.name)} from the comparison`}
+                    onClick={() => onRemove(f.license)}
+                  >
+                    ×
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, value, tone]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {facilities.map((f) => {
+                  const v = value(f);
+                  return (
+                    <td key={f.license} className={tone === "enf" && v !== 0 && v !== "$0" ? "compare-enf" : undefined}>
+                      {v}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="compare-note">
+        Figures are what the state&rsquo;s records show since each county&rsquo;s archive began, not a rating. A
+        larger or longer-licensed facility has had more inspections. Read each record, and visit.
+      </p>
+    </section>
+  );
+}
+
+function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOperator, onShowOnMap, onCompare, comparing, compareFull }) {
   const panelId = `panel-${f.license}`;
   const HistoryHeading = single ? "h2" : "h4";
   const [copied, setCopied] = useState(false);
@@ -2667,6 +2770,16 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
               >
                 Page for this facility
               </a>
+              {onCompare && (comparing || !compareFull) && (
+                <button
+                  type="button"
+                  className="page-copy link-button"
+                  aria-pressed={comparing}
+                  onClick={() => onCompare(f.license)}
+                >
+                  {comparing ? "Remove from comparison" : "Compare"}
+                </button>
+              )}
               {onShowOnMap && f.point && (
                 <button type="button" className="page-copy link-button" onClick={() => onShowOnMap(f)}>
                   Show on the map

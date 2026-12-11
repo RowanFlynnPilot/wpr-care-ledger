@@ -122,6 +122,26 @@ test("report search: no false matches, and a misspelling gets suggestions", asyn
   await expect(page.locator(".report-hit").first()).toBeVisible();
 });
 
+// Side by side, for a family choosing: picked from two records, shareable
+// as a link, and the table never widens the page on a phone.
+test("compare: two records side by side, by click and by link", async ({ page }) => {
+  await page.goto(`./?from=cmp#lic=${WATERFORD}`);
+  await page.locator(`#panel-${WATERFORD}`).getByRole("button", { name: "Compare" }).click();
+  await expect(page.locator(".compare")).toContainText("Open another facility");
+
+  await page.goto(`./?from=cmp2#compare=${WATERFORD},0018302`);
+  const table = page.locator(".compare table");
+  await expect(table.locator("thead th")).toHaveCount(2);
+  await expect(table).toContainText("The Waterford at Colby");
+  await expect(table).toContainText("Wellington Place at Rib Mountain");
+  await expect(table.locator("tbody tr", { hasText: "Enforcement actions" }).locator("td")).toHaveCount(2);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(over).toBeLessThanOrEqual(0);
+
+  await table.getByRole("button", { name: /Remove The Waterford/ }).click();
+  await expect(table.locator("thead th")).toHaveCount(1);
+});
+
 test("a chart pick filters the list and returns to it", async ({ page }) => {
   await page.goto("./");
   await page.locator(".county-chart .cites-row").first().click();

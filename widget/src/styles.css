@@ -1147,6 +1147,116 @@ a:focus-visible {
   font-weight: 700;
 }
 
+/* -------------------------------------------------------------- compare */
+
+.compare {
+  border: 2px solid var(--rule);
+  padding: 12px 14px 10px;
+  margin: 14px 0 8px;
+}
+
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.compare h3 {
+  font-family: var(--heading);
+  font-size: 19px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  margin: 0 0 6px;
+}
+
+/* Three facilities don't fit a phone: the table scrolls inside its own
+   box, never the page. */
+.compare-scroll {
+  overflow-x: auto;
+}
+
+.compare-scroll:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Equal columns that fit when there is room, and at least 520px wide so
+   three stay readable on a phone (then the box scrolls). */
+.compare table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 520px;
+  font-size: 13.5px;
+}
+
+.compare th,
+.compare td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 14px 7px 0;
+  border-top: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+.compare thead td {
+  width: 130px;
+}
+
+.compare thead th,
+.compare thead td {
+  border-top: none;
+}
+
+.compare tbody th {
+  font-family: var(--heading);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 110px;
+  width: 130px;
+}
+
+.compare-enf {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.compare-remove {
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hairline);
+  min-width: 24px;
+  min-height: 24px;
+  margin-left: 8px;
+  cursor: pointer;
+}
+
+.compare-remove:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.compare-remove:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.compare-note {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 8px 0 0;
+}
+
 /* ------------------------------------------------------- report search */
 
 .report-search {
