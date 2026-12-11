@@ -339,9 +339,17 @@ documents carry a `document_urls` address.
   it; the tip sheet's "Documents the state replaced" lists new ones.
 - Closed facilities leave the state's search early, history and all:
   0013774 (closed Oct. 31, 2024) dropped out 2026-11-02 with an Aug.
-  2024 enforcement record that the three-year window should still show.
-  One case so far — ask DQA how long closed facilities stay listed
-  before writing that it is a rule.
+  2024 enforcement record that the three-year window should still show;
+  0018217 (Golke AFH, Waupaca, closed Nov. 19, 2024) followed 2026-11-23.
+  Two of two left two years after closing (last listed within days of
+  the anniversary), and nothing closed longer is still listed — ask DQA
+  whether it is a rule before writing that it is. The tip sheet forecasts
+  the next ones (`leaving_soon()` in digest.py: closed, still listed,
+  two years up within 90 days; shown only once a facility has left) and
+  the methodology page states the observation when every case fits.
+  Next due: Acorn Hill (0016344, closed Feb. 17, 2025; the license flip
+  of the launch story) about Feb. 17, 2027, with four records the state
+  still lists, one an enforcement action.
 - Aged-off records are delisted, not deleted: on 2026-10-07 all 10 PDFs of
   the 7 held records were still served at their state addresses,
   byte-identical to the archive. "No longer shown by the state" means the

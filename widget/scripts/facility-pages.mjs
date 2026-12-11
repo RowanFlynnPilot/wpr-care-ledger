@@ -303,6 +303,12 @@ function aboutPage() {
   // Their records the three-year window alone would still show.
   const windowStart = windowStartOf(db.lastUpdated);
   const unlistedRecords = unlisted.flatMap((f) => f.surveys).filter((s) => s.exit_date >= windowStart).length;
+  // Each left about two years after closing (last listed within a month of
+  // the anniversary)? Then say so; it is the ledger's observation, not a rule.
+  const twoYears = unlisted.length > 1 && unlisted.every((f) => {
+    const days = (Date.parse(f.last_seen) - Date.parse(f.date_closed)) / 86400e3;
+    return f.date_closed && Math.abs(days - 730) <= 31;
+  });
   const placed = db.facilities.filter((f) => f.point).length;
   const searchable = reports.length;
   const revised = S.filter((s) => s.revision).length;
@@ -326,7 +332,7 @@ function aboutPage() {
 
 <h2>What "held in the ledger" means</h2>
 <p>The state's search shows about three years of inspections. When a record drops out of that window, the ledger keeps it and marks it "held in the ledger." That is not the same as deletion: each week the ledger checks every document's address on the state's server, and ${stillServed === files.size - originals ? `as of ${esc(fmtDate(db.lastUpdated))} every one was still there` : `as of ${esc(fmtDate(db.lastUpdated))}, ${goneCount} ${goneCount === 1 ? "is" : "are"} no longer served (each marked in its record)`}, including the documents of records the search no longer lists. For a family using the state's search, though, that history can't be found. ${held} records are held so far.</p>
-${unlisted.length ? `<p>Age is not the only way out. The search lists closed facilities, but not indefinitely: ${apNum(unlisted.length)} closed ${unlisted.length === 1 ? "facility has" : "facilities have"} dropped out of it entirely${unlistedRecords ? `, and with ${unlisted.length === 1 ? "it" : "them"} ${apNum(unlistedRecords)} inspection ${unlistedRecords === 1 ? "record" : "records"} still inside the three-year window` : ""} (${andList(unlisted.map((f) => `<a href="${SITE}facility/${slug(f)}/">${esc(smartTitle(f.name))}</a>, closed ${esc(fmtDate(f.date_closed))}`))}). The ledger keeps those too, and the facility's record notes when the state last listed it.</p>` : ""}
+${unlisted.length ? `<p>Age is not the only way out. The search lists closed facilities, but not indefinitely: ${apNum(unlisted.length)} closed ${unlisted.length === 1 ? "facility has" : "facilities have"} dropped out of it entirely${unlistedRecords ? `, and with ${unlisted.length === 1 ? "it" : "them"} ${apNum(unlistedRecords)} inspection ${unlistedRecords === 1 ? "record" : "records"} still inside the three-year window` : ""} (${andList(unlisted.map((f) => `<a href="${SITE}facility/${slug(f)}/">${esc(smartTitle(f.name))}</a>, closed ${esc(fmtDate(f.date_closed))}`))}). ${twoYears ? "Each left about two years after it closed. " : ""}The ledger keeps those too, and the facility's record notes when the state last listed it.</p>` : ""}
 
 <h2>How far back it goes</h2>
 <p>Each county's archive starts with what the state's search showed the first time the ledger looked, so the records go back ${esc(sinceArchive(db.countyStart, db.counties).replace(/^since /, "to "))}. Earlier history is not included: a facility with no records listed has none since then, not none ever.</p>

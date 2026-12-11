@@ -24,7 +24,7 @@ import re
 import subprocess
 import sys
 import unicodedata
-from datetime import date
+from datetime import date, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -147,6 +147,33 @@ def survey_label(raw):
     # "SURVEY/COMPLAINT" -> "Standard survey and complaint investigation", as the widget prints it.
     parts = [SURVEY_PART_LABELS.get(p.strip().upper(), p.strip().title()) for p in raw.split("/")]
     return " and ".join([parts[0]] + [p[0].lower() + p[1:] for p in parts[1:]])
+
+
+FORECAST_DAYS = 90
+
+
+def leaving_soon(L):
+    """Closed facilities still listed whose closing was two years ago within
+    FORECAST_DAYS of this run (or already): [(date, facility, records the
+    state still lists, those with an enforcement letter)], soonest first.
+
+    The basis is the ledger's own: both closed facilities seen leaving the
+    search went two years after closing (0013774, closed 2024-10-31, gone
+    by 2026-11-02; 0018217, closed 2024-11-19, gone by 2026-11-23), and
+    nothing closed longer is still listed. Empty until one has left."""
+    if not any(f.get("unlisted_on") for f in L.facilities.values()):
+        return []
+    horizon = (date.fromisoformat(L.run) + timedelta(days=FORECAST_DAYS)).isoformat()
+    out = []
+    for lic, f in L.facilities.items():
+        if not f.get("date_closed") or not f["on_state_roster"]:
+            continue
+        y, m, d = map(int, f["date_closed"].split("-"))
+        due = f"{y + 2}-{m:02d}-{28 if (m, d) == (2, 29) else d:02d}"
+        if due <= horizon:
+            listed = [s for s in L.surveys.values() if s["license"] == lic and not s["expired_from_state"]]
+            out.append((due, f, len(listed), sum(1 for s in listed if L.doc(s, "enforcement"))))
+    return sorted(out, key=lambda r: (r[0], r[1]["name"]))
 
 
 class Ledger:
@@ -393,6 +420,19 @@ def tip_sheet(L):
             lines.append(f"- **No longer listed by the state:** [{smart_title(f['name'])}]({page_url(f)}) "
                          f"({f['city'].title()}, closed {ap_date(f['date_closed'])}) — its records "
                          "are no longer in the Provider Search; the ledger holds them")
+    soon = leaving_soon(L)
+    if soon:
+        gone = sum(1 for f in L.facilities.values() if f.get("unlisted_on"))
+        lines += ["", "### Likely to leave the state's search soon", "",
+                  f"A forecast, not a record: the {gone} closed facilities the ledger has seen leave "
+                  "the Provider Search each did so two years after closing. Ask DQA before calling "
+                  "it a rule.", ""]
+        for due, f, listed, actions in soon:
+            detail = (f"{listed} inspection {'record' if listed == 1 else 'records'} the state still lists"
+                      + (f", **{actions} with an enforcement action**" if actions else "")) if listed else \
+                "no inspection records listed"
+            lines.append(f"- About {ap_date(due)}: [{smart_title(f['name'])}]({page_url(f)}) "
+                         f"({f['city'].title()}, closed {ap_date(f['date_closed'])}) — {detail}")
     if aged_off:
         lines += ["", "### No longer listed by the state (now held here)", ""]
         lines += [f"- {who(s)} — {inspection(s)}"

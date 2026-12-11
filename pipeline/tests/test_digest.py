@@ -8,6 +8,7 @@ import contextlib
 import io
 import sys
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest import mock
 
@@ -90,6 +91,35 @@ class Selection(unittest.TestCase):
         }
         L = ledger(first_capture, ENRICHMENT, county_start={"MARATHON": RUN})
         self.assertEqual(L.new_enforcement(), [])
+
+
+class Forecast(unittest.TestCase):
+    """Closed facilities have left the state's search two years after
+    closing (two of two); the tip sheet names the next ones due."""
+
+    def L(self, facilities, surveys=()):
+        return SimpleNamespace(run="2026-12-07", facilities=facilities,
+                               surveys={i: s for i, s in enumerate(surveys)},
+                               doc=lambda s, kind: s["documents"].get(kind))
+
+    GONE = {"license": "9", "name": "GONE", "date_closed": "2024-10-31",
+            "on_state_roster": False, "unlisted_on": "2026-11-02"}
+
+    def test_a_facility_two_years_closed_within_ninety_days_is_named(self):
+        due = {"license": "1", "name": "ACORN HILL", "date_closed": "2025-02-17", "on_state_roster": True}
+        later = {"license": "2", "name": "LATER", "date_closed": "2025-04-04", "on_state_roster": True}
+        open_ = {"license": "3", "name": "OPEN", "date_closed": "", "on_state_roster": True}
+        surveys = [
+            {"license": "1", "expired_from_state": False, "documents": {"enforcement": "e.pdf"}},
+            {"license": "1", "expired_from_state": False, "documents": {"sod": "s.pdf"}},
+            {"license": "1", "expired_from_state": True, "documents": {"enforcement": "old.pdf"}},
+        ]
+        got = digest.leaving_soon(self.L({"9": self.GONE, "1": due, "2": later, "3": open_}, surveys))
+        self.assertEqual([(d, f["name"], n, e) for d, f, n, e in got], [("2027-02-17", "ACORN HILL", 2, 1)])
+
+    def test_no_forecast_before_any_facility_has_left(self):
+        due = {"license": "1", "name": "A", "date_closed": "2025-02-17", "on_state_roster": True}
+        self.assertEqual(digest.leaving_soon(self.L({"1": due})), [])
 
 
 class Links(unittest.TestCase):
