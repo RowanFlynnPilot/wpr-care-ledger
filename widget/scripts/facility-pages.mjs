@@ -11,7 +11,7 @@ import { close as closePagefind, createIndex } from "pagefind";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, facilitySlug as slug, operatorSlug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
+  DOC_LABELS, SANCTION_LABELS, SUPPORT_URL, TIP_URL, TYPE_FULL, revisionChanges, citeSummary, repeatSummary, facilitySlug as slug, operatorSlug, fmtDate, fmtNum, locatorSvg, nearbyOf, shape,
   smartTitle, surveyLabel, titleCase, waybackDate, windowStartOf, apNum, andList, licensedOn, unlistedNote, statusLabel, addressCase, sinceArchive,
 } from "../src/ledger.js";
 
@@ -185,6 +185,7 @@ function facilityPage(f) {
     <div class="type">${esc(surveyLabel(s.survey_type))}${s.enr.fine ? ` <span class="fine">$${fmtNum(s.enr.fine)} forfeiture${s.enr.sanctions.includes("Accruing forfeiture") ? " (accruing)" : ""}</span>` : ""}</div>
     ${sanctions.length ? `<div class="sanction">${esc(sanctions.join(" · "))}</div>` : ""}
     ${s.enr.substantiated || s.enr.citations.length ? `<div class="cites">${s.enr.substantiated ? `<strong>${s.enr.substantiated === 1 ? "Complaint substantiated" : `${apNum(s.enr.substantiated)} complaints substantiated`}</strong>` : ""}${s.enr.substantiated && s.enr.citations.length ? " · " : ""}${s.enr.citations.length ? `Cited: ${esc(citeSummary(s.enr.citations))}` : ""}</div>` : ""}
+    ${repeatSummary(s.enr.citations) ? `<div class="cites"><strong>Repeat ${s.enr.citations.filter((c) => c.repeat).length === 1 ? "deficiency" : "deficiencies"}:</strong> ${esc(repeatSummary(s.enr.citations))}</div>` : ""}
     ${s.expired_from_state ? `<div class="held-note">Held in the ledger — no longer listed in the state's Provider Search; last listed ${esc(fmtDate(s.last_seen))}.</div>` : ""}
     ${s.revision ? `<div class="revised"><strong>Revised by the state</strong>: the state replaced ${s.docs.filter((d) => d.original).length > 1 ? "these documents" : "this document"} on its site on ${esc(fmtDate(s.revision.posted))}${revisionChanges(s.revision) ? `: ${esc(revisionChanges(s.revision))}` : ""}. Figures shown are from the current version. Originals, kept here: ${s.docs.filter((d) => d.original).map((d) => `<a href="../../${esc(d.original)}">original ${esc(DOC_LABELS[d.kind].toLowerCase())} (PDF)</a>`).join(" · ")}</div>` : ""}
     ${docs ? `<div class="docs">${docs}</div>` : ""}
@@ -280,6 +281,7 @@ const SURVEY_COLUMNS = [
   ["sanctions", "Orders in the letter: admissions ban (or its extension), revocation, forfeiture, order to comply and others."],
   ["complaints_substantiated", "From the inspection report's own first-page summary."],
   ["citation_categories, cited_rules", "Each rule cited (code and title) and its plain-English category."],
+  ["repeat_deficiencies", "The cited rules the inspector's report calls a repeat of an earlier citation. Marked only where the report says so."],
   ["no_longer_listed_by_state, state_last_listed", "Whether the state's search still lists the record, and when it last did."],
   ["documents, archive_org_copies", "Links to the archived PDFs and to the Internet Archive's checked copies."],
   ["revised_by_state_on, original_fine", "When the state replaced a document on its site, and the fine before it did."],

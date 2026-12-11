@@ -345,5 +345,27 @@ class Narratives(unittest.TestCase):
         self.assertIn("choking", enrich.narrative(self.PAGES, []))
 
 
+class Repeats(unittest.TestCase):
+    """A repeat is one only where the inspector wrote that it is."""
+    TEXT = ("Initial Comments Two of 3 deficiencies were repeat violations. "
+            "83.45(3) Toxic substances.: Based on observation, chemicals were unlocked. "
+            "This is a repeat deficiency. See SOD # BBM811. "
+            "83.55(6)(b) Water temperature: Water was 124 F. This is a repeat deficient practice x3. "
+            "83.38(1)(b) Supervision.: Staff did not repeat the protocol.")
+    CITES = [{"code": "83.45(3)", "title": "Toxic substances."},
+             {"code": "83.55(6)(b)", "title": "Water temperature"},
+             {"code": "83.38(1)(b)", "title": "Supervision."}]
+
+    def test_each_citation_is_marked_from_its_own_findings(self):
+        cites = [dict(c) for c in self.CITES]
+        enrich.mark_repeats(cites, self.TEXT)
+        self.assertEqual([c.get("repeat") for c in cites], [True, 3, None])
+
+    def test_cited_for_the_third_time_and_a_stale_mark_is_cleared(self):
+        cites = [{"code": "1", "title": "A", "repeat": True}, {"code": "2", "title": "B"}]
+        enrich.mark_repeats(cites, "1 A: Fine now. 2 B: This is a repeat deficiency being cited for the third time.")
+        self.assertEqual([c.get("repeat") for c in cites], [None, 3])
+
+
 if __name__ == "__main__":
     unittest.main()

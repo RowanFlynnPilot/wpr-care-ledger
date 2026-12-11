@@ -304,12 +304,14 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.45(3)",
+        "repeat": true,
         "tag": "N 499",
         "title": "Toxic substances."
       },
       {
         "category": "Building, cleanliness and food",
         "code": "83.55(6)(b)",
+        "repeat": true,
         "tag": "N 617",
         "title": "Bath and toilet areas: water temperature"
       }
@@ -468,6 +470,7 @@
       {
         "category": "Staff training and background checks",
         "code": "88.04(5)(b)",
+        "repeat": true,
         "tag": "M 246",
         "title": "Training-8 hours annually"
       },
@@ -525,6 +528,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       }
@@ -792,6 +796,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(a)",
+        "repeat": true,
         "tag": "N 386",
         "title": "Comprehensive Individualized Service Plan"
       }
@@ -990,12 +995,14 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": 3,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(3)(a)",
+        "repeat": true,
         "tag": "N 161",
         "title": "Investigate injuries of unknown source."
       },
@@ -1014,18 +1021,21 @@
       {
         "category": "Staff training and background checks",
         "code": "83.25",
+        "repeat": true,
         "tag": "N 277",
         "title": "Continuing education"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(d)",
+        "repeat": true,
         "tag": "N 348",
         "title": "Rights of Residents: Free from mistreatment"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -1038,6 +1048,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(c)",
+        "repeat": true,
         "tag": "N 427",
         "title": "Leisure time activities."
       },
@@ -1050,18 +1061,21 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(2)(a)",
+        "repeat": true,
         "tag": "N 489",
         "title": "Rooms clean and free from odors."
       },
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(2)(c)",
+        "repeat": 4,
         "tag": "N 491",
         "title": "Interior floors, walls and ceilings."
       },
       {
         "category": "Resident rights",
         "code": "50.09(1)(L)",
+        "repeat": true,
         "tag": "Y 3244",
         "title": "Care"
       }
@@ -1087,12 +1101,14 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": 3,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(d)",
+        "repeat": 2,
         "tag": "N 348",
         "title": "Rights of Residents: Free from mistreatment"
       },
@@ -1131,6 +1147,7 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": 4,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
@@ -1155,18 +1172,21 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(c)",
+        "repeat": true,
         "tag": "N 388",
         "title": "Implement, follow the individual service plan"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
       {
         "category": "Medications",
         "code": "83.37(2)(d)",
+        "repeat": true,
         "tag": "N 415",
         "title": "Documentation of medication administration."
       }
@@ -1202,6 +1222,7 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": 3,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
@@ -1226,12 +1247,14 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": 2,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": 2,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -1256,6 +1279,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(c)",
+        "repeat": true,
         "tag": "N 427",
         "title": "Leisure time activities."
       },
@@ -1311,12 +1335,14 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": 4,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(3)(a)",
+        "repeat": true,
         "tag": "N 161",
         "title": "Investigate injuries of unknown source."
       },
@@ -1329,6 +1355,7 @@
       {
         "category": "Staffing and supervision",
         "code": "83.15(3)(a)",
+        "repeat": true,
         "tag": "N 214",
         "title": "Administrator shall supervise daily operation"
       },
@@ -1341,24 +1368,28 @@
       {
         "category": "Resident rights",
         "code": "83.32(3)(d)",
+        "repeat": 3,
         "tag": "N 348",
         "title": "Rights of Residents: Free from mistreatment"
       },
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": 3,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": 3,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
       {
         "category": "Staffing and supervision",
         "code": "83.36(1)(b)",
+        "repeat": true,
         "tag": "N 397",
         "title": "Qualified staff in charge, on duty and awake."
       },
@@ -1371,6 +1402,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(c)",
+        "repeat": 3,
         "tag": "N 427",
         "title": "Leisure time activities."
       }
@@ -1426,6 +1458,7 @@
       {
         "category": "Medications",
         "code": "83.37(1)(e)",
+        "repeat": true,
         "tag": "N 404",
         "title": "Medication regimen, administration review."
       },
@@ -1543,6 +1576,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": 2,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -1595,6 +1629,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.55(6)(b)",
+        "repeat": 3,
         "tag": "N 617",
         "title": "Bath and toilet areas: water temperature"
       }
@@ -1777,18 +1812,21 @@
       {
         "category": "Care and service plans",
         "code": "89.23(2)(a)2.c",
+        "repeat": true,
         "tag": "U 118",
         "title": "Services"
       },
       {
         "category": "Care and service plans",
         "code": "89.23(4)(b)1.",
+        "repeat": true,
         "tag": "U 131",
         "title": "Services"
       },
       {
         "category": "Care and service plans",
         "code": "89.27(4)",
+        "repeat": true,
         "tag": "U 188",
         "title": "Service agreement"
       },
@@ -1807,6 +1845,7 @@
       {
         "category": "Resident rights",
         "code": "89.35(3)",
+        "repeat": true,
         "tag": "U 272",
         "title": "Grievances"
       }
@@ -2031,6 +2070,7 @@
       {
         "category": "Staff training and background checks",
         "code": "88.03(3)(b)",
+        "repeat": true,
         "tag": "M 114",
         "title": "Criminal records check"
       },
@@ -2203,12 +2243,14 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(a)",
+        "repeat": true,
         "tag": "N 386",
         "title": "Comprehensive Individualized Service Plan"
       },
       {
         "category": "Medications",
         "code": "83.38(1)(h)",
+        "repeat": true,
         "tag": "N 432",
         "title": "Medication administration."
       }
@@ -2407,6 +2449,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -2631,6 +2674,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -2687,6 +2731,7 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(e)",
+        "repeat": true,
         "tag": "N 526",
         "title": "Other evacuation drills."
       },
@@ -2727,6 +2772,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.55(6)(b)",
+        "repeat": true,
         "tag": "N 617",
         "title": "Bath and toilet areas: water temperature"
       }
@@ -2753,6 +2799,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.55(6)(b)",
+        "repeat": true,
         "tag": "N 617",
         "title": "Bath and toilet areas: water temperature"
       }
@@ -3292,6 +3339,7 @@
       {
         "category": "Medications",
         "code": "83.38(1)(h)",
+        "repeat": true,
         "tag": "N 432",
         "title": "Medication administration."
       }
@@ -3549,6 +3597,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -3611,6 +3660,7 @@
       {
         "category": "Staffing and supervision",
         "code": "83.15(3)(a)",
+        "repeat": true,
         "tag": "N 214",
         "title": "Administrator shall supervise daily operation"
       },
@@ -3623,12 +3673,14 @@
       {
         "category": "Staffing and supervision",
         "code": "83.36(1)(a)",
+        "repeat": true,
         "tag": "N 396",
         "title": "Adequate staff to meet resident needs."
       },
       {
         "category": "Care and service plans",
         "code": "83.38(1)(b)",
+        "repeat": true,
         "tag": "N 426",
         "title": "Supervision."
       },
@@ -3647,6 +3699,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(2)(a)",
+        "repeat": true,
         "tag": "N 489",
         "title": "Rooms clean and free from odors."
       },
@@ -3683,6 +3736,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": 3,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -3735,6 +3789,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(b)",
+        "repeat": 2,
         "tag": "N 426",
         "title": "Supervision."
       }
@@ -3988,12 +4043,14 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(d)",
+        "repeat": true,
         "tag": "N 525",
         "title": "Fire drills."
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(e)",
+        "repeat": true,
         "tag": "N 526",
         "title": "Other evacuation drills."
       },
@@ -4112,6 +4169,7 @@
       {
         "category": "Staff training and background checks",
         "code": "88.04(2)(g)2",
+        "repeat": true,
         "tag": "M 234",
         "title": "Communicable disease"
       },
@@ -4130,6 +4188,7 @@
       {
         "category": "Resident rights",
         "code": "88.10(3)(l)",
+        "repeat": true,
         "tag": "M 570",
         "title": "Safe Physical Environment"
       }
@@ -4356,6 +4415,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -4500,12 +4560,14 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(a)",
+        "repeat": true,
         "tag": "N 386",
         "title": "Comprehensive Individualized Service Plan"
       },
@@ -4671,6 +4733,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(a)",
+        "repeat": true,
         "tag": "N 386",
         "title": "Comprehensive Individualized Service Plan"
       },
@@ -4707,6 +4770,7 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(d)",
+        "repeat": true,
         "tag": "N 525",
         "title": "Fire drills."
       },
@@ -4856,6 +4920,7 @@
       {
         "category": "Care and service plans",
         "code": "89.28(6)",
+        "repeat": true,
         "tag": "U 211",
         "title": "Risk agreement"
       }
@@ -5008,6 +5073,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       }
@@ -5029,6 +5095,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -5091,6 +5158,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.19",
+        "repeat": true,
         "tag": "N 230",
         "title": "Orientation"
       },
@@ -5109,6 +5177,7 @@
       {
         "category": "Staff training and background checks",
         "code": "50.065(6)(am)",
+        "repeat": true,
         "tag": "Z 019",
         "title": "Four Year Caregiver Background Requirement"
       }
@@ -5138,6 +5207,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -5156,6 +5226,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -5308,6 +5379,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.21(1)-(3)",
+        "repeat": true,
         "tag": "N 243",
         "title": "All employee training."
       }
@@ -5384,6 +5456,7 @@
       {
         "category": "Resident rights",
         "code": "89.34(16)",
+        "repeat": true,
         "tag": "U 267",
         "title": "Tenant rights"
       }
@@ -5418,6 +5491,7 @@
       {
         "category": "Resident rights",
         "code": "89.34(16)",
+        "repeat": true,
         "tag": "U 267",
         "title": "Tenant rights"
       }
@@ -5637,12 +5711,14 @@
       {
         "category": "Care and service plans",
         "code": "89.23(4)(a)2.",
+        "repeat": true,
         "tag": "U 129",
         "title": "Services"
       },
       {
         "category": "Resident rights",
         "code": "89.29(2)(b)",
+        "repeat": true,
         "tag": "U 225",
         "title": "2. admission & retention of tenants"
       }
@@ -5747,18 +5823,21 @@
       {
         "category": "Staff training and background checks",
         "code": "83.17(2)(a)",
+        "repeat": true,
         "tag": "N 220",
         "title": "Employees screened for communicable disease."
       },
       {
         "category": "Staff training and background checks",
         "code": "83.20(2)(a)-(d)",
+        "repeat": true,
         "tag": "N 239",
         "title": "Department-approved training courses."
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -5789,6 +5868,7 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(d)",
+        "repeat": true,
         "tag": "N 525",
         "title": "Fire drills."
       }
@@ -5940,6 +6020,7 @@
       {
         "category": "Staff training and background checks",
         "code": "88.04(5)(b)",
+        "repeat": true,
         "tag": "M 246",
         "title": "Training-8 hours annually"
       },
@@ -6096,24 +6177,28 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(f)",
+        "repeat": true,
         "tag": "N 527",
         "title": "Horizontal evacuation."
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.48(4)(f)",
+        "repeat": true,
         "tag": "N 546",
         "title": "Smoke detector in non-resident living areas"
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.48(4)(g)",
+        "repeat": true,
         "tag": "N 547",
         "title": "Smoke detector where lintels exceed"
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.48(7)(a)",
+        "repeat": true,
         "tag": "N 555",
         "title": "Equipment for hearing or vision impaired"
       }
@@ -6201,6 +6286,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.20(2)(a)-(d)",
+        "repeat": true,
         "tag": "N 239",
         "title": "Department-approved training courses."
       }
@@ -6259,12 +6345,14 @@
       {
         "category": "Staff training and background checks",
         "code": "83.17(1)",
+        "repeat": true,
         "tag": "N 219",
         "title": "Licensee conduct caregiver background check"
       },
       {
         "category": "Staff training and background checks",
         "code": "83.17(2)(a)",
+        "repeat": true,
         "tag": "N 220",
         "title": "Employees screened for communicable disease."
       },
@@ -6277,6 +6365,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.20(2)(a)-(d)",
+        "repeat": 3,
         "tag": "N 239",
         "title": "Department-approved training courses."
       },
@@ -6325,12 +6414,14 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(d)",
+        "repeat": true,
         "tag": "N 525",
         "title": "Fire drills."
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(e)",
+        "repeat": true,
         "tag": "N 526",
         "title": "Other evacuation drills."
       }
@@ -6410,6 +6501,7 @@
       {
         "category": "Care and service plans",
         "code": "89.26(4)",
+        "repeat": true,
         "tag": "U 171",
         "title": "Annual review"
       },
@@ -6422,6 +6514,7 @@
       {
         "category": "Resident rights",
         "code": "89.34(16)",
+        "repeat": true,
         "tag": "U 267",
         "title": "Tenant rights"
       }
@@ -6549,6 +6642,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -6585,12 +6679,14 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
       {
         "category": "Medications",
         "code": "83.37(1)(e)",
+        "repeat": true,
         "tag": "N 404",
         "title": "Medication regimen, administration review."
       },
@@ -6609,6 +6705,7 @@
       {
         "category": "Records and administration",
         "code": "83.42(1)",
+        "repeat": true,
         "tag": "N 454",
         "title": "Resident record maintained."
       },
@@ -6647,6 +6744,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.20(2)(a)-(d)",
+        "repeat": true,
         "tag": "N 239",
         "title": "Department-approved training courses."
       },
@@ -6659,42 +6757,49 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(k)",
+        "repeat": true,
         "tag": "N 355",
         "title": "Rights of Residents: Self-determination"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(1)(a)",
+        "repeat": true,
         "tag": "N 381",
         "title": "Pre-admission and ongoing assessments."
       },
       {
         "category": "Care and service plans",
         "code": "83.35(2)",
+        "repeat": true,
         "tag": "N 385",
         "title": "Temporary Service Plan."
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(a)",
+        "repeat": true,
         "tag": "N 386",
         "title": "Comprehensive Individualized Service Plan"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(b)",
+        "repeat": true,
         "tag": "N 387",
         "title": "Service plan development: parties involved"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -6713,6 +6818,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(g)",
+        "repeat": true,
         "tag": "N 431",
         "title": "Health monitoring."
       },
@@ -6787,6 +6893,7 @@
       {
         "category": "Resident rights",
         "code": "83.31(4)(c)",
+        "repeat": true,
         "tag": "N 328",
         "title": "Involuntary discharge notice requirements."
       },
@@ -6805,36 +6912,42 @@
       {
         "category": "Resident rights",
         "code": "83.32(3)(k)",
+        "repeat": 3,
         "tag": "N 355",
         "title": "Rights of Residents: Self-determination"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(1)(a)",
+        "repeat": true,
         "tag": "N 381",
         "title": "Pre-admission and ongoing assessments."
       },
       {
         "category": "Care and service plans",
         "code": "83.35(2)",
+        "repeat": true,
         "tag": "N 385",
         "title": "Temporary Service Plan."
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(b)",
+        "repeat": true,
         "tag": "N 387",
         "title": "Service plan development: parties involved"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": 3,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
       {
         "category": "Care and service plans",
         "code": "83.38(1)(g)",
+        "repeat": 3,
         "tag": "N 431",
         "title": "Health monitoring."
       }
@@ -6883,6 +6996,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       }
@@ -7307,6 +7421,7 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.59(1)(a)",
+        "repeat": true,
         "tag": "N 631",
         "title": "Class AS, ANA, CS, CNA 2 grade level exits"
       }
@@ -7534,6 +7649,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": true,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -7817,12 +7933,14 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": true,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(d)",
+        "repeat": true,
         "tag": "N 348",
         "title": "Rights of Residents: Free from mistreatment"
       },
@@ -7943,18 +8061,21 @@
       {
         "category": "Staff training and background checks",
         "code": "83.21(1)-(3)",
+        "repeat": true,
         "tag": "N 243",
         "title": "All employee training."
       },
       {
         "category": "Staff training and background checks",
         "code": "83.22(1)-(4)",
+        "repeat": true,
         "tag": "N 247",
         "title": "Task specific training."
       },
       {
         "category": "Building, cleanliness and food",
         "code": "83.39(3)",
+        "repeat": true,
         "tag": "N 441",
         "title": "Hand washing."
       },
@@ -8011,6 +8132,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(e)",
+        "repeat": true,
         "tag": "N 200",
         "title": "Notify within 7 days of administrator change"
       },
@@ -8152,6 +8274,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(2)",
+        "repeat": true,
         "tag": "N 385",
         "title": "Temporary Service Plan."
       },
@@ -8598,6 +8721,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -8610,36 +8734,42 @@
       {
         "category": "Staff training and background checks",
         "code": "83.17(1)",
+        "repeat": true,
         "tag": "N 219",
         "title": "Licensee conduct caregiver background check"
       },
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
       {
         "category": "Care and service plans",
         "code": "83.38(1)(c)",
+        "repeat": true,
         "tag": "N 427",
         "title": "Leisure time activities."
       },
       {
         "category": "Care and service plans",
         "code": "83.38(1)(g)",
+        "repeat": true,
         "tag": "N 431",
         "title": "Health monitoring."
       },
       {
         "category": "Medications",
         "code": "83.38(1)(h)",
+        "repeat": true,
         "tag": "N 432",
         "title": "Medication administration."
       },
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(2)(b)",
+        "repeat": true,
         "tag": "N 490",
         "title": "Toilet and bathing area."
       },
@@ -8684,6 +8814,7 @@
       {
         "category": "Care and service plans",
         "code": "83.38(1)(c)",
+        "repeat": true,
         "tag": "N 427",
         "title": "Leisure time activities."
       }
@@ -8759,6 +8890,7 @@
       {
         "category": "Staff training and background checks",
         "code": "83.17(2)(a)",
+        "repeat": true,
         "tag": "N 220",
         "title": "Employees screened for communicable disease."
       },
@@ -8849,6 +8981,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.45(3)",
+        "repeat": true,
         "tag": "N 499",
         "title": "Toxic substances."
       },
@@ -8887,6 +9020,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -8899,12 +9033,14 @@
       {
         "category": "Care and service plans",
         "code": "83.28(4)(a)",
+        "repeat": true,
         "tag": "N 302",
         "title": "Resident health screening and documentation"
       },
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(1)(c)",
+        "repeat": true,
         "tag": "N 488",
         "title": "Clothes dryers enclosed and vented"
       },
@@ -9038,6 +9174,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(c)",
+        "repeat": true,
         "tag": "N 388",
         "title": "Implement, follow the individual service plan"
       },
@@ -9231,6 +9368,7 @@
       {
         "category": "Staffing and supervision",
         "code": "83.36(1)(a)",
+        "repeat": 2,
         "tag": "N 396",
         "title": "Adequate staff to meet resident needs."
       },
@@ -9670,6 +9808,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(2)",
+        "repeat": true,
         "tag": "N 385",
         "title": "Temporary Service Plan."
       },
@@ -9940,6 +10079,7 @@
       {
         "category": "Medications",
         "code": "83.37(2)(e)",
+        "repeat": true,
         "tag": "N 416",
         "title": "Other administration given or delegated by RN"
       }
@@ -10652,6 +10792,7 @@
       {
         "category": "Staff training and background checks",
         "code": "88.04(2)(g)1",
+        "repeat": true,
         "tag": "M 232",
         "title": "Health screening for staff"
       },
@@ -10688,6 +10829,7 @@
       {
         "category": "Care and service plans",
         "code": "88.06(3)(f)",
+        "repeat": true,
         "tag": "M 424",
         "title": "Review of ISP"
       },
@@ -10718,6 +10860,7 @@
       {
         "category": "Medications",
         "code": "88.07(3)(d)",
+        "repeat": true,
         "tag": "M 464",
         "title": "Medication- written order"
       },
@@ -11024,6 +11167,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -11036,6 +11180,7 @@
       {
         "category": "Resident rights",
         "code": "83.32(3)(n)",
+        "repeat": true,
         "tag": "N 358",
         "title": "Rights of Residents: Safe environment"
       },
@@ -11048,12 +11193,14 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.44(2)(c)",
+        "repeat": true,
         "tag": "N 491",
         "title": "Interior floors, walls and ceilings."
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.47(2)(f)",
+        "repeat": true,
         "tag": "N 527",
         "title": "Horizontal evacuation."
       },
@@ -11066,12 +11213,14 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.59(1)(g)",
+        "repeat": true,
         "tag": "N 637",
         "title": "Proper exit locations, sidewalks, driveways."
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.59(4)(a)",
+        "repeat": true,
         "tag": "N 649",
         "title": "Delayed egress: only one device permitted"
       }
@@ -11120,30 +11269,35 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(n)",
+        "repeat": 2,
         "tag": "N 358",
         "title": "Rights of Residents: Safe environment"
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.48(4)(f)",
+        "repeat": true,
         "tag": "N 546",
         "title": "Smoke detector in non-resident living areas"
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.48(4)(g)",
+        "repeat": true,
         "tag": "N 547",
         "title": "Smoke detector where lintels exceed"
       },
       {
         "category": "Fire safety and evacuation",
         "code": "83.59(4)(a)",
+        "repeat": 2,
         "tag": "N 649",
         "title": "Delayed egress: only one device permitted"
       }
@@ -11169,12 +11323,14 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": 2,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(n)",
+        "repeat": 3,
         "tag": "N 358",
         "title": "Rights of Residents: Safe environment"
       }
@@ -11358,12 +11514,14 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.43(1)",
+        "repeat": 3,
         "tag": "N 481",
         "title": "Environment safe, clean, and comfortable"
       },
       {
         "category": "Resident rights",
         "code": "50.09(1)(e)",
+        "repeat": true,
         "tag": "Y 3234",
         "title": "Treatment"
       }
@@ -11390,12 +11548,14 @@
       {
         "category": "Abuse, neglect and incident reporting",
         "code": "83.12(2)(a)",
+        "repeat": true,
         "tag": "N 158",
         "title": "Caregiver: Investigating abuse & neglect"
       },
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -11408,6 +11568,7 @@
       {
         "category": "Care and service plans",
         "code": "83.35(3)(d)",
+        "repeat": true,
         "tag": "N 389",
         "title": "Service plans updated annually or on changes"
       },
@@ -11528,6 +11689,7 @@
       {
         "category": "Building, cleanliness and food",
         "code": "83.45(3)",
+        "repeat": true,
         "tag": "N 499",
         "title": "Toxic substances."
       },

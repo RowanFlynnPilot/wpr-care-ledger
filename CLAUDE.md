@@ -213,6 +213,18 @@ citation each run, so a mapping change needs no `--rebuild`; an unmapped
 section comes out "Other" with a warning — add it. Every ledger
 document path must exist on disk in POSIX form and be mined, or
 enrich.py fails the run.
+A citation also carries `repeat` where the inspector wrote that it is
+one — "This is a repeat deficiency." / "… deficient practice x3." / "…
+being cited for the third time." (`True`, or the count when the report
+gives one) — read by `mark_repeats()` from the citation's own stretch of
+the saved narrative and, like categories, reapplied every run. Never
+inferred from the same rule appearing twice; a report's summary count
+marks nothing. 2026-12-11: 162 of 791 citations in 70 reports (0018759's
+summary says two of 21 were repeats; two are marked). The widget and
+facility pages print "Repeat deficiency: Toxic substances (third time)"
+under a record's citations (`repeatSummary()`), the record summary
+counts them, the surveys CSV has `repeat_deficiencies`, and the
+glossary defines the term.
 `deficiencies` is the visit's own count ("Twenty one deficiencies were
 identified" = 21, "Thirteen (13) new …" = 13, "No deficiencies were
 identified" = 0), never the earlier report a follow-up visit recounts

@@ -233,6 +233,17 @@ export function citeSummary(citations) {
   return titles.slice(0, 3).join(" · ") + (titles.length > 3 ? ` · +${titles.length - 3} more` : "");
 }
 
+/* The citations an inspector called a repeat, in the report's own terms
+   (enrich.py mark_repeats): "Toxic substances · Water temperature (third
+   time)". Empty when the report marks none. */
+export function repeatSummary(citations) {
+  const ordinal = { 2: "second", 3: "third", 4: "fourth", 5: "fifth" };
+  return citations
+    .filter((c) => c.repeat)
+    .map((c) => c.title.replace(/[.:]\s*$/, "") + (ordinal[c.repeat] ? ` (${ordinal[c.repeat]} time)` : ""))
+    .join(" · ");
+}
+
 /* ----------------------------------------------------------------- shaping */
 
 export function shape(facilitiesObj, surveysObj, enrichmentObj, waybackObj, geocodesObj) {
@@ -395,6 +406,8 @@ export function shape(facilitiesObj, surveysObj, enrichmentObj, waybackObj, geoc
       enforcementCount: surveys.filter((s) => s.hasEnforcement).length,
       fineTotal: surveys.reduce((n, s) => n + (s.enr.fine || 0), 0),
       heldCount: surveys.filter((s) => s.expired_from_state).length,
+      // Citations an inspector called a repeat of an earlier one.
+      repeatCount: surveys.reduce((n, s) => n + s.enr.citations.filter((c) => c.repeat).length, 0),
       newCount: surveys.filter((s) => s.isNew).length,
       // Citation categories this facility was cited in, for the chart's
       // click-to-filter ("which facilities were cited for medications?").

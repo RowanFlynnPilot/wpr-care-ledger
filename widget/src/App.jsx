@@ -21,6 +21,7 @@ import {
   isoMinusDays,
   windowStartOf,
   citeSummary,
+  repeatSummary,
   addressCase,
   andList,
   countyGroupLabel,
@@ -91,6 +92,7 @@ const GLOSSARY = [
   ["Documents", [
     ["Statement of deficiency", "The state's report of an inspection: each rule the facility was found to break, with the evidence."],
     ["Citation", "One rule cited in a statement of deficiency. Categories such as Medications group the rules by subject."],
+    ["Repeat deficiency", "A citation the inspector's report calls a repeat of one from an earlier inspection of the same facility. The ledger marks one only where the report says so."],
     ["Plan of correction", "The facility's written response, describing how it will fix each problem cited."],
     ["Enforcement action", "A Notice and Order letter in which the state imposes penalties or orders after an inspection."],
   ]],
@@ -205,6 +207,7 @@ function surveysCsv(list, filename) {
         s.enr.sanctions.join("; "), s.enr.substantiated || "",
         [...new Set(s.enr.citations.map((c) => c.category))].join("; "),
         s.enr.citations.map((c) => `${c.code} ${c.title}`).join("; "),
+        s.enr.citations.filter((c) => c.repeat).map((c) => `${c.code} ${c.title}`).join("; "),
         yesNo(s.expired_from_state), s.expired_from_state ? s.last_seen : "",
         s.docs.map((d) => `${DOC_LABELS[d.kind]}: ${absolute(d.path)}`).join(" | "),
         s.docs.filter((d) => d.copy).map((d) => d.copy).join(" | "),
@@ -217,7 +220,7 @@ function surveysCsv(list, filename) {
     filename,
     ["license", "facility", "county", "exit_date", "survey_type", "enforcement_action",
      "fine_assessed", "fine_accruing", "sanctions", "complaints_substantiated",
-     "citation_categories", "cited_rules", "no_longer_listed_by_state", "state_last_listed",
+     "citation_categories", "cited_rules", "repeat_deficiencies", "no_longer_listed_by_state", "state_last_listed",
      "documents", "archive_org_copies", "revised_by_state_on", "original_fine"],
     rows
   );
@@ -2413,6 +2416,11 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
               {f.fineTotal > 0 && (
                 <span className="sum-enf">${fmtNum(f.fineTotal)} assessed</span>
               )}
+              {f.repeatCount > 0 && (
+                <span>
+                  {f.repeatCount} repeat {f.repeatCount === 1 ? "deficiency" : "deficiencies"}
+                </span>
+              )}
               {f.latest && <span>latest inspection {fmtDate(f.latest)}</span>}
             </p>
           )}
@@ -2566,6 +2574,12 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
                             </strong>
                           )}
                           {s.enr.citations.length > 0 && <>Cited: {citeSummary(s.enr.citations)}</>}
+                        </span>
+                      )}
+                      {repeatSummary(s.enr.citations) && (
+                        <span className="event-cites">
+                          <strong>Repeat {s.enr.citations.filter((c) => c.repeat).length === 1 ? "deficiency" : "deficiencies"}:</strong>{" "}
+                          {repeatSummary(s.enr.citations)}
                         </span>
                       )}
                       {s.expired_from_state && (

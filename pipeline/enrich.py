@@ -369,6 +369,41 @@ def narrative(pages, citations):
     return " ".join(("".join(out) + text[pos:]).split())
 
 
+REPEAT = re.compile(
+    r"\bThis is a repeat(?:,? uncorrected)? (?:deficien(?:cy|t practice)|violation)"
+    r"(?P<times>[^.]{0,40}?\b(?:x\s?\d|(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)) time))?", re.I)
+TIMES = {"second": 2, "third": 3, "fourth": 4, "fifth": 5}
+
+
+def mark_repeats(citations, text):
+    """Set `repeat` on each citation whose findings say so, in the state's
+    own sentence: "This is a repeat deficiency." / "… deficient practice
+    x3." / "… being cited for the third time." (`repeat`: True, or the count
+    when the report gives one). Each citation's findings run from its
+    "code title:" marker in the narrative to the next citation's; a report's
+    summary ("Two of 21 deficiencies were repeat violations") names no
+    citation and marks none. Nothing else is inferred: a facility cited for
+    the same rule twice is a repeat only if an inspector wrote that it is."""
+    marks = []
+    for c in citations:
+        c.pop("repeat", None)
+        marker = f"{c['code']} {c['title']}: "
+        start = 0
+        while (i := text.find(marker, start)) >= 0:
+            marks.append((i, i + len(marker), c))
+            start = i + len(marker)
+    marks.sort(key=lambda m: m[0])
+    for n, (_, begin, c) in enumerate(marks):
+        end = marks[n + 1][0] if n + 1 < len(marks) else len(text)
+        if (m := REPEAT.search(text, begin, end)):
+            times = m.group("times")
+            count = None
+            if times:
+                word = re.search(r"second|third|fourth|fifth|\d+", times, re.I).group(0).lower()
+                count = TIMES.get(word) or int(word)
+            c["repeat"] = count if count and count > 1 else True
+
+
 def main():
     rebuild = "--rebuild" in sys.argv
     enrichment, narratives = {}, {}
@@ -429,6 +464,10 @@ def main():
             c["category"] = category(c)
             if c["category"] == "Other":
                 warnings.append(f"{rel}: no category for {c['code']} ({c['title']}) -- add its section to CATEGORY_SECTIONS")
+        # Repeats are read from the saved narrative, so they too are
+        # reapplied each run and a wording fix needs no --rebuild.
+        if entry.get("citations"):
+            mark_repeats(entry["citations"], narratives.get(rel, ""))
 
     ENRICHMENT_PATH.write_text(
         json.dumps(enrichment, indent=2, sort_keys=True) + "\n"
