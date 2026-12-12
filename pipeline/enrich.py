@@ -370,16 +370,26 @@ def narrative(pages, citations):
 
 
 REPEAT = re.compile(
-    r"\bThis is a repeat(?:,? uncorrected)? (?:deficien(?:cy|t practice)|violation)"
+    r"\bTh(?:is|e) is a repeat(?:,? uncorrected)? (?:deficien(?:cy|t practice)|violation)"  # "The is": the state's typo
     r"(?P<times>[^.]{0,40}?\b(?:x\s?\d|(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)) time))?", re.I)
 TIMES = {"second": 2, "third": 3, "fourth": 4, "fifth": 5}
+# A citation says it is a repeat at the top of its findings. Farther in, an
+# umbrella citation restates the other deficiencies, repeat sentences and
+# all (410107, March 4, 2025: N 196's text quotes another citation's
+# "This is a repeat deficient practice" 9,137 characters in; every true
+# mark sits within 1,700).
+REPEAT_REACH = 2000
 
 
 def mark_repeats(citations, text):
     """Set `repeat` on each citation whose findings say so, in the state's
     own sentence: "This is a repeat deficiency." / "… deficient practice
-    x3." / "… being cited for the third time." (`repeat`: True, or the count
-    when the report gives one). Each citation's findings run from its
+    x3." / "… being cited for the third time." `repeat` is True, or how many
+    times the rule has now been cited when the report says: "the third
+    time" is 3, and "x3" is 4 — the third repeat, so the fourth citation
+    (410107's N 358: cited 2/27/2024, "repeat" 3/4/2025, "x2" 10/8/2025,
+    "x3" 6/1/2026, listing all three earlier reports). Each citation's
+    findings run from its
     "code title:" marker in the narrative to the next citation's; a report's
     summary ("Two of 21 deficiencies were repeat violations") names no
     citation and marks none. Nothing else is inferred: a facility cited for
@@ -394,13 +404,15 @@ def mark_repeats(citations, text):
             start = i + len(marker)
     marks.sort(key=lambda m: m[0])
     for n, (_, begin, c) in enumerate(marks):
-        end = marks[n + 1][0] if n + 1 < len(marks) else len(text)
+        end = min(marks[n + 1][0] if n + 1 < len(marks) else len(text), begin + REPEAT_REACH)
         if (m := REPEAT.search(text, begin, end)):
             times = m.group("times")
             count = None
-            if times:
+            if times and "at least" not in times.lower():  # a hedged count is no count
                 word = re.search(r"second|third|fourth|fifth|\d+", times, re.I).group(0).lower()
                 count = TIMES.get(word) or int(word)
+                if re.search(r"x\s?\d", times, re.I):
+                    count += 1  # "x3" is the third repeat: the fourth time cited
             c["repeat"] = count if count and count > 1 else True
 
 

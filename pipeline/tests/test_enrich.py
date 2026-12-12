@@ -359,7 +359,18 @@ class Repeats(unittest.TestCase):
     def test_each_citation_is_marked_from_its_own_findings(self):
         cites = [dict(c) for c in self.CITES]
         enrich.mark_repeats(cites, self.TEXT)
-        self.assertEqual([c.get("repeat") for c in cites], [True, 3, None])
+        self.assertEqual([c.get("repeat") for c in cites], [True, 4, None])  # "x3": the fourth time cited
+
+    # An umbrella citation restates the others' findings far into its own.
+    def test_a_repeat_sentence_deep_in_the_findings_is_not_this_citations(self):
+        cites = [{"code": "1", "title": "A"}]
+        enrich.mark_repeats(cites, "1 A: " + "Restated findings. " * 200 + "This is a repeat deficient practice.")
+        self.assertIsNone(cites[0].get("repeat"))
+
+    def test_the_states_typo_still_marks(self):
+        cites = [{"code": "1", "title": "A"}]
+        enrich.mark_repeats(cites, "1 A: Based on interview. The is a repeat deficiency.")
+        self.assertTrue(cites[0]["repeat"])
 
     def test_cited_for_the_third_time_and_a_stale_mark_is_cleared(self):
         cites = [{"code": "1", "title": "A", "repeat": True}, {"code": "2", "title": "B"}]

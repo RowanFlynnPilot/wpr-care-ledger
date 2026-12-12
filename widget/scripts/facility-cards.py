@@ -145,8 +145,14 @@ def week_card(m, w, h, seal, mark):
         d.text((nx, y + (166 if square else 128)), "All kept in the Care Ledger", font=og.font(OSWALD, 30, 400), fill=og.SEPIA)
         y += 290 if square else 196
         sub = og.font(OSWALD, 32 if square else 26, 400)
-        d.text((M, y), "Wisconsin's public search shows three years of inspections,", font=sub, fill=og.INK)
-        d.text((M, y + (44 if square else 36)), "then stops listing them. No new enforcement actions this week.", font=sub, fill=og.INK)
+        # Not every record leaves by age: a closed facility dropping out of
+        # the search takes newer ones with it.
+        lines = (("Wisconsin's public search stops listing older inspections",
+                  "and closed facilities. No new enforcement actions this week.") if m.get("withClosed") else
+                 ("Wisconsin's public search shows three years of inspections,",
+                  "then stops listing them. No new enforcement actions this week."))
+        d.text((M, y), lines[0], font=sub, fill=og.INK)
+        d.text((M, y + (44 if square else 36)), lines[1], font=sub, fill=og.INK)
         if square:
             og.stamp(img, "HELD IN THE LEDGER", og.font(OSWALD, 44, 600), (w - M - 250, h - 290), angle=-5)
     else:

@@ -422,11 +422,17 @@ def tip_sheet(L):
                          "are no longer in the Provider Search; the ledger holds them")
     soon = leaving_soon(L)
     if soon:
-        gone = sum(1 for f in L.facilities.values() if f.get("unlisted_on"))
+        left = [f for f in L.facilities.values() if f.get("unlisted_on")]
+        # Last listed within a month of two years closed, as the methodology
+        # page tests it: say "each" only while every case fits.
+        fits = sum(1 for f in left if abs((date.fromisoformat(f["last_seen"])
+                                           - date.fromisoformat(f["date_closed"])).days - 730) <= 31)
+        basis = (f"the {len(left)} closed facilities the ledger has seen leave the Provider Search each "
+                 "did so two years after closing" if fits == len(left) else
+                 f"{fits} of the {len(left)} closed facilities the ledger has seen leave the Provider "
+                 "Search did so two years after closing; the rest did not fit")
         lines += ["", "### Likely to leave the state's search soon", "",
-                  f"A forecast, not a record: the {gone} closed facilities the ledger has seen leave "
-                  "the Provider Search each did so two years after closing. Ask DQA before calling "
-                  "it a rule.", ""]
+                  f"A forecast, not a record: {basis}. Ask DQA before calling it a rule.", ""]
         for due, f, listed, actions in soon:
             detail = (f"{listed} inspection {'record' if listed == 1 else 'records'} the state still lists"
                       + (f", **{actions} with an enforcement action**" if actions else "")) if listed else \

@@ -447,7 +447,7 @@ export default function App() {
     if (!db) return;
     const q = query.trim();
     const parts = open
-      ? [`lic=${open}`]
+      ? [`lic=${open}`, compare.length > 1 && `compare=${compare.join(",")}`].filter(Boolean)
       : [
           county !== "ALL" && `county=${titleCase(county)}`,
           category && `cat=${catSlug(category)}`,
@@ -519,13 +519,12 @@ export default function App() {
   // cross-link does this), lead the results with an operator brief.
   const operatorBrief = useMemo(() => {
     if (!db) return null;
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return null;
-    const name = Object.keys(db.operatorCounts).find(
-      (n) => n.toLowerCase() === q
-    );
-    if (!name || db.operatorCounts[name] < 2) return null;
-    const group = db.facilities.filter((f) => f.corporate_name === name);
+    const key = operatorSlug(q);
+    if (!(db.operatorCounts[key] > 1)) return null;
+    const group = db.facilities.filter((f) => f.operatorKey === key);
+    const name = group[0].corporate_name;
     return {
       name,
       count: group.length,
@@ -2542,7 +2541,7 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
             <Fact k="County" v={titleCase(f.county)} />
             <Fact k="License" v={f.license} mono />
             <Fact k="Status" v={statusLabel(f.licensure_status)} />
-            {f.corporate_name && db.operatorCounts[f.corporate_name] > 1 ? (
+            {db.operatorCounts[f.operatorKey] > 1 ? (
               <div className="fact">
                 <dt>Operator</dt>
                 <dd>
@@ -2552,7 +2551,7 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
                     onClick={() => onOperator(f.corporate_name)}
                   >
                     {smartTitle(f.corporate_name)} ·{" "}
-                    {db.operatorCounts[f.corporate_name]} facilities
+                    {db.operatorCounts[f.operatorKey]} facilities
                   </button>
                 </dd>
               </div>

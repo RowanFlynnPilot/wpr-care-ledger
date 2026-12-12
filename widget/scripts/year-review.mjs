@@ -49,6 +49,7 @@ const current = year === db.lastUpdated.slice(0, 4);
 out.push(`# The Care Ledger: ${year} in figures`, "");
 out.push(`Data as of ${fmtDate(db.lastUpdated)}. An inspection counts in the year it ended.` +
   (current ? ` ${year} runs to that date and is still filling in: the state posts inspections weeks after they end, and enforcement letters later.` : ""), "");
+if (prev < "2024") out.push(`${prev} is a partial year: the archives begin in July and October 2023.`, "");
 row("", year, prev);
 row("---", "--:", "--:");
 for (const [label, fn] of measures) row(label, fn(Y), fn(P));
@@ -79,12 +80,12 @@ row("Operator", "Facilities", "Enforcement actions", "Fines assessed");
 row("---", "--:", "--:", "--:");
 const ops = new Map();
 for (const { f, s } of Y) {
-  if (!s.hasEnforcement || !(db.operatorCounts[f.corporate_name] > 1)) continue;
-  const o = ops.get(f.corporate_name) || { n: 0, fines: 0 };
-  ops.set(f.corporate_name, { n: o.n + 1, fines: o.fines + (s.enr.fine || 0) });
+  if (!s.hasEnforcement || !(db.operatorCounts[f.operatorKey] > 1)) continue;
+  const o = ops.get(f.operatorKey) || { n: 0, fines: 0, name: f.corporate_name };
+  ops.set(f.operatorKey, { ...o, n: o.n + 1, fines: o.fines + (s.enr.fine || 0) });
 }
 for (const [op, o] of [...ops].sort((a, b) => b[1].n - a[1].n).slice(0, 10)) {
-  row(smartTitle(op), db.operatorCounts[op], o.n, money(o.fines));
+  row(smartTitle(o.name), db.operatorCounts[op], o.n, money(o.fines));
 }
 
 out.push("", `## What inspectors cited, ${year}`, "");
@@ -117,6 +118,10 @@ for (const f of opened) {
 out.push("", "## What the state stopped showing", "");
 const heldY = all.filter(({ s }) => (s.expired_on || "").startsWith(year));
 out.push(`- Records the state stopped listing in ${year} (dated by the run that saw it): ${heldY.length}, ${heldY.filter(({ s }) => s.hasEnforcement).length} with an enforcement action`);
+// Seven records aged off during the July-October 2026 outage; the run that
+// would have dated them never ran, so they belong to no year here.
+const undated = all.filter(({ s }) => s.expired_from_state && !s.expired_on);
+if (undated.length) out.push(`- Plus ${undated.length} held ${undated.length === 1 ? "record" : "records"} with no recorded date (aged off between July and October 2026), ${undated.filter(({ s }) => s.hasEnforcement).length} with an enforcement action`);
 const unlisted = F.filter((f) => (f.unlisted_on || "").startsWith(year));
 out.push(`- Closed facilities that left the state's search in ${year}: ${unlisted.length}${unlisted.length ? ` (${unlisted.map(name).join("; ")})` : ""}`);
 const revised = all.filter(({ s }) => s.revision && s.revision.posted.startsWith(year));

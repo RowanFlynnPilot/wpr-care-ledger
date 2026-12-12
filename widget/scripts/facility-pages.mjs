@@ -507,7 +507,7 @@ function operatorPage(o) {
   const counties = [...new Set(o.facilities.map((f) => f.county))].sort().map(titleCase);
   const n = o.facilities.length;
   const record =
-    `${plural(t.inspections, "state inspection", "state inspections")} and ` +
+    `${t.inspections ? plural(t.inspections, "state inspection", "state inspections") : "no state inspections"} and ` +
     (t.actions ? plural(t.actions, "enforcement action", "enforcement actions") : "no enforcement actions") +
     (t.fines ? ` ($${fmtNum(t.fines)} in fines assessed)` : "") +
     ` on record ${sinceArchive(db.countyStart, [...new Set(o.facilities.map((f) => f.county))].sort())}`;
@@ -515,13 +515,13 @@ function operatorPage(o) {
   const sorted = [...o.facilities].sort((a, b) => a.name.localeCompare(b.name));
   return page({
     title: `${o.name}: inspection and enforcement records for ${n} facilities | The Care Ledger`,
-    description: `${o.name} is the operator of record for ${n} assisted living facilities in ${andList(counties)} ${counties.length === 1 ? "County" : "counties"}, Wisconsin: ${record}. Kept by Wausau Pilot & Review.`,
+    description: `${o.name} ${t.operating ? "is" : "was"} the operator of record for ${n} assisted living facilities in ${andList(counties)} ${counties.length === 1 ? "County" : "counties"}, Wisconsin: ${record}. Kept by Wausau Pilot & Review.`,
     path: `operator/${o.slug}/`,
     feed: LEDGER_FEED,
     body: `<article>
 <h1>${esc(o.name)}</h1>
 <p class="meta">Operator · ${n} facilities in the ledger${t.operating < n ? ` (${t.operating} operating)` : ""} · ${esc(andList(counties))} ${counties.length === 1 ? "County" : "counties"}</p>
-<p class="lede">The state's roster names ${esc(o.name)} as the operator of ${apNum(n)} assisted living facilities in the ${apNum(db.counties.length)} counties the ledger covers. Together they have ${esc(record)}. ${t.withAction === n ? `${n === 2 ? "Both" : `All ${apNum(n)}`} have at least one enforcement action.` : t.withAction ? `${apNum(t.withAction).replace(/^./, (c) => c.toUpperCase())} of the ${apNum(n)} ${t.withAction === 1 ? "has" : "have"} at least one enforcement action.` : ""}</p>
+<p class="lede">The state's roster names ${esc(o.name)} as the operator of ${apNum(n)} assisted living facilities${t.operating ? "" : `, ${n === 2 ? "both" : "all"} now closed,`} in the ${apNum(db.counties.length)} counties the ledger covers. Together they have ${esc(record)}. ${t.withAction === n ? `${n === 2 ? "Both" : `All ${apNum(n)}`} have at least one enforcement action.` : t.withAction ? `${apNum(t.withAction).replace(/^./, (c) => c.toUpperCase())} of the ${apNum(n)} ${t.withAction === 1 ? "has" : "have"} at least one enforcement action.` : ""}</p>
 <p><a class="open" href="${SITE}#q=${encodeURIComponent(o.facilities[0].corporate_name)}">Open in the interactive Care Ledger</a></p>
 <h2>Facilities</h2>
 <ul class="near">
@@ -573,13 +573,13 @@ function countyPage(c) {
   const ops = [...operators.values()].filter((o) => o.facilities.some((f) => f.county === c));
   return page({
     title: `${name} County assisted living: inspection and enforcement records | The Care Ledger`,
-    description: `State inspection and enforcement records for the ${list.length} assisted living facilities in ${name} County, Wisconsin, since ${since}: ${plural(t.actions, "enforcement action", "enforcement actions")} at ${t.withAction} facilities${t.fines ? `, $${fmtNum(t.fines)} in fines assessed` : ""}. Kept by Wausau Pilot & Review.`,
+    description: `State inspection and enforcement records for the ${list.length} assisted living facilities in ${name} County, Wisconsin, since ${since}: ${plural(t.actions, "enforcement action", "enforcement actions")} at ${plural(t.withAction, "facility", "facilities")}${t.fines ? `, $${fmtNum(t.fines)} in fines assessed` : ""}. Kept by Wausau Pilot & Review.`,
     path: `county/${countySlug(c)}/`,
     feed: countyFeed(c),
     body: `<article>
 <h1>${esc(name)} County assisted living</h1>
 <p class="meta">${list.length} facilities in the ledger (${t.operating} operating) · records since ${esc(since)}</p>
-<p class="lede">The ledger holds the state's inspection records since ${esc(since)} for the ${plural(list.length, "state-regulated assisted living facility", "state-regulated assisted living facilities")} in ${esc(name)} County:${plural(t.inspections, "inspection", "inspections")} and ${plural(t.actions, "enforcement action", "enforcement actions")}${t.fines ? `, with $${fmtNum(t.fines)} in fines assessed` : ""}. ${t.withAction} of the ${list.length} facilities (${share}%) have at least one enforcement action.</p>
+<p class="lede">The ledger holds the state's inspection records since ${esc(since)} for the ${plural(list.length, "state-regulated assisted living facility", "state-regulated assisted living facilities")} in ${esc(name)} County: ${plural(t.inspections, "inspection", "inspections")} and ${plural(t.actions, "enforcement action", "enforcement actions")}${t.fines ? `, with $${fmtNum(t.fines)} in fines assessed` : ""}. ${t.withAction} of the ${list.length} facilities (${share}%) have at least one enforcement action.</p>
 <p><a class="open" href="${SITE}#county=${esc(name)}">Open ${esc(name)} County in the interactive Care Ledger</a></p>
 ${cats.length ? `<h2>What inspectors cite</h2>
 <ul class="near">
@@ -612,8 +612,13 @@ const STORY_LICENSE = "0016344"; // Acorn Hill, Mosinee
 
 function explainerPage() {
   const f = db.byLicense[STORY_LICENSE];
-  const next = f.siblings.map((l) => db.byLicense[l]).find((o) => !o.closed);
-  if (!f || !f.date_closed || !next) throw new Error("the explainer's facility no longer fits its story");
+  if (!f || !f.date_closed) throw new Error("the explainer's facility no longer fits its story");
+  // The license that followed at the address: the open one, else the most
+  // recently licensed (if it closes too, the story says so and still builds).
+  const after = f.siblings.map((l) => db.byLicense[l]).filter(Boolean)
+    .sort((a, b) => Number(a.closed) - Number(b.closed) || licensedOn(b).localeCompare(licensedOn(a)));
+  const next = after[0];
+  if (!next) throw new Error("the explainer's facility has no later license at its address");
   const name = smartTitle(f.name);
   const city = titleCase(f.city);
   const surveys = [...f.surveys].sort((a, b) => a.exit_date.localeCompare(b.exit_date));
@@ -668,7 +673,7 @@ ${next.surveys.map((s) => `<circle class="dot${s.hasEnforcement ? " enf" : ""}" 
     [`${apNum(actions.length).replace(/^./, (c) => c.toUpperCase())} ended in enforcement`,
       `The red dots are inspections after which the state took an enforcement action: orders to fix problems and ${fines ? `$${fmtNum(fines)} in fines` : "no fines"}. ${substantiated ? `${apNum(substantiated).replace(/^./, (c) => c.toUpperCase())} ${substantiated === 1 ? "complaint was" : "complaints were"} substantiated along the way.` : ""}`],
     [`The license closes. A new one opens.`,
-      `On ${fmtDate(f.date_closed)}, the license held by ${smartTitle(f.corporate_name)} closed. ${licensedOn(next) === f.date_closed ? "The same day" : `On ${fmtDate(licensedOn(next))}`}, the state licensed ${smartTitle(next.corporate_name)} at the same address${next.capacity === f.capacity ? `, for the same ${f.capacity} apartments` : ""}, as ${smartTitle(next.name)}. The new license has ${next.enforcementCount ? plural(next.enforcementCount, "enforcement action", "enforcement actions") : "no enforcement actions"} on record so far. The old license's history stays with the old license.`],
+      `On ${fmtDate(f.date_closed)}, the license held by ${smartTitle(f.corporate_name)} closed. ${licensedOn(next) === f.date_closed ? "The same day" : `On ${fmtDate(licensedOn(next))}`}, the state licensed ${smartTitle(next.corporate_name)} at the same address${next.capacity === f.capacity ? `, for the same ${f.capacity} apartments` : ""}, as ${smartTitle(next.name)}. The new license has ${next.enforcementCount ? plural(next.enforcementCount, "enforcement action", "enforcement actions") : "no enforcement actions"} on record so far${next.closed ? `, and has since closed too${next.date_closed ? ` (${fmtDate(next.date_closed)})` : ""}` : ""}. The old license's history stays with the old license.`],
     [`The state shows three years. Then it stops.`,
       `The state's search lists only the past three years of inspections, and the line moves forward every day. ${aged.length ? `${apNum(aged.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${aged.length === 1 ? "has" : "have"} already passed behind it${aged.some((s) => s.hasEnforcement) ? `, ${aged.filter((s) => s.hasEnforcement).length === aged.length ? (aged.length === 1 ? "one that led to an enforcement action" : aged.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(aged.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${aged.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
     [`The ledger keeps what the search drops`,
@@ -870,6 +875,9 @@ const weekCard = {
   fines: weekActions.reduce((n, { s }) => n + (s.enr.fine || 0), 0),
   inspections: db.facilities.filter(settled).flatMap((f) => f.surveys).filter((s) => s.first_seen === week).length,
   stopped: db.facilities.flatMap((f) => f.surveys).filter((s) => s.expired_on === week).length,
+  // Of those, the ones that left because their closed facility dropped out
+  // of the search, whatever their age: the three-year window didn't do it.
+  withClosed: db.facilities.filter((f) => f.unlisted_on === week).flatMap((f) => f.surveys).filter((s) => s.expired_on === week).length,
   total: actions.length,
   facilities: db.facilities.length,
 };
@@ -879,7 +887,7 @@ const weekCard = {
   const caption = n
     ? `New this week in the Care Ledger: the state posted ${apNum(n)} enforcement ${n === 1 ? "action" : "actions"} against ${n === 1 ? "an assisted living facility" : "assisted living facilities"} in central Wisconsin${weekCard.fines ? `, with $${fmtNum(weekCard.fines)} in fines` : ""}: ${andList(names.slice(0, 4))}${n > 4 ? ` and ${apNum(n - 4)} more` : ""}. Read each letter and look up any facility: ${SITE}`
     : weekCard.stopped
-      ? `${apNum(weekCard.stopped).replace(/^./, (c) => c.toUpperCase())} assisted living inspection ${weekCard.stopped === 1 ? "record" : "records"} left Wisconsin's public search this week: the state lists only three years. The Care Ledger keeps ${weekCard.stopped === 1 ? "it" : "them"}, with every report and enforcement letter for ${weekCard.facilities} facilities in nine central Wisconsin counties. No new enforcement actions were posted this week. Look up any facility: ${SITE}`
+      ? `${apNum(weekCard.stopped).replace(/^./, (c) => c.toUpperCase())} assisted living inspection ${weekCard.stopped === 1 ? "record" : "records"} left Wisconsin's public search this week${weekCard.withClosed ? ". The state's search stops listing older inspections and, in time, closed facilities" : ": the state lists only three years"}. The Care Ledger keeps ${weekCard.stopped === 1 ? "it" : "them"}, with every report and enforcement letter for ${weekCard.facilities} facilities in nine central Wisconsin counties. No new enforcement actions were posted this week. Look up any facility: ${SITE}`
     : `No new enforcement actions were posted this week for assisted living in central Wisconsin. The Care Ledger keeps ${fmtNum(weekCard.total)} of them for ${weekCard.facilities} facilities in nine counties, including records the state no longer lists. Look up any facility: ${SITE}`;
   const alt = n
     ? `The Care Ledger, week of ${weekCard.label}: ${n} new enforcement ${n === 1 ? "action" : "actions"}. ${weekCard.actions.slice(0, 4).map((a) => `${a.name}, ${a.city}${a.fine ? `, $${fmtNum(a.fine)} forfeiture` : ""}`).join("; ")}.`
@@ -976,6 +984,7 @@ const entries = [
   [SITE, db.lastUpdated], [`${SITE}about/`, db.lastUpdated], [`${SITE}facility/`, db.lastUpdated],
   [`${SITE}explainer/how-a-record-disappears/`, db.lastUpdated],
   ...db.facilities.map((f) => [`${SITE}facility/${slug(f)}/`, changedOn(f)]),
+  ...db.facilities.filter((f) => !f.closed).map((f) => [`${SITE}facility/${slug(f)}/tour/`, changedOn(f)]),
   [`${SITE}operator/`, db.lastUpdated],
   // A group page changes when any of its facilities' records does.
   ...[...operators.values()].map((o) => [`${SITE}operator/${o.slug}/`, o.facilities.map(changedOn).sort().at(-1)]),

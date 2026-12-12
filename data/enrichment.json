@@ -1009,6 +1009,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": 3,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -1154,6 +1155,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -1235,6 +1237,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": 2,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -1349,6 +1352,7 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
+        "repeat": 3,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -6906,6 +6910,7 @@
       {
         "category": "Medications",
         "code": "83.32(3)(h)",
+        "repeat": 4,
         "tag": "N 352",
         "title": "Rights of Residents: Receive medication"
       },
@@ -11167,7 +11172,6 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
-        "repeat": true,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
@@ -11276,7 +11280,7 @@
       {
         "category": "Resident rights",
         "code": "83.32(3)(n)",
-        "repeat": 2,
+        "repeat": 3,
         "tag": "N 358",
         "title": "Rights of Residents: Safe environment"
       },
@@ -11297,7 +11301,7 @@
       {
         "category": "Fire safety and evacuation",
         "code": "83.59(4)(a)",
-        "repeat": 2,
+        "repeat": 3,
         "tag": "N 649",
         "title": "Delayed egress: only one device permitted"
       }
@@ -11323,14 +11327,14 @@
       {
         "category": "Records and administration",
         "code": "83.14(2)(a)",
-        "repeat": 2,
+        "repeat": 3,
         "tag": "N 196",
         "title": "Licensee ensures facility complies with laws"
       },
       {
         "category": "Resident rights",
         "code": "83.32(3)(n)",
-        "repeat": 3,
+        "repeat": 4,
         "tag": "N 358",
         "title": "Rights of Residents: Safe environment"
       }

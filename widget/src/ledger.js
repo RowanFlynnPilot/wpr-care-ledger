@@ -281,10 +281,16 @@ export function tourQuestions(f, byLicense, since) {
       ask: "What was done to correct the problems, and has the state confirmed the corrections?",
     });
   }
-  const ban = f.surveys.find((s) => s.enr.sanctions.some((x) => x.startsWith("Admissions ban")));
-  if (ban) {
+  // The order itself, not a later letter extending it (410107's March 2025
+  // letter extends an order from the Feb. 2024 inspection). Where the ledger
+  // holds only an extension, say that.
+  const ban = f.surveys.find((s) => s.enr.sanctions.includes("Admissions ban"));
+  const extension = f.surveys.find((s) => s.enr.sanctions.includes("Admissions ban extended"));
+  if (ban || extension) {
     out.push({
-      why: `After an inspection that ended ${fmtDate(ban.exit_date)}, the state ordered the facility not to admit new residents.`,
+      why: ban
+        ? `After an inspection that ended ${fmtDate(ban.exit_date)}, the state ordered the facility not to admit new residents${extension && extension.exit_date > ban.exit_date ? ", and later extended the order" : ""}.`
+        : `After an inspection that ended ${fmtDate(extension.exit_date)}, the state extended an order not to admit new residents.`,
       ask: "Is that order still in effect, and what did the state require before lifting it?",
     });
   }
@@ -332,7 +338,8 @@ export function tourQuestions(f, byLicense, since) {
   }
   const before = f.siblings.map((l) => byLicense[l]).filter((o) => o && o.closed);
   if (before.length) {
-    const o = before[0];
+    // The one that closed last: the license this one followed.
+    const o = [...before].sort((a, b) => (b.date_closed || "").localeCompare(a.date_closed || ""))[0];
     out.push({
       why: `A different license, ${smartTitle(o.name)}${o.corporate_name ? ` (${smartTitle(o.corporate_name)})` : ""}, operated at this address${o.date_closed ? ` until ${fmtDate(o.date_closed)}` : ""}.`,
       ask: "What changed with the new license: the owners, the managers, the staff?",
@@ -516,6 +523,7 @@ export function shape(facilitiesObj, surveysObj, enrichmentObj, waybackObj, geoc
       enforcementCount: surveys.filter((s) => s.hasEnforcement).length,
       fineTotal: surveys.reduce((n, s) => n + (s.enr.fine || 0), 0),
       heldCount: surveys.filter((s) => s.expired_from_state).length,
+      operatorKey: f.corporate_name ? operatorSlug(f.corporate_name) : "",
       // Citations an inspector called a repeat of an earlier one.
       repeatCount: surveys.reduce((n, s) => n + s.enr.citations.filter((c) => c.repeat).length, 0),
       newCount: surveys.filter((s) => s.isNew).length,
@@ -536,7 +544,10 @@ export function shape(facilitiesObj, surveysObj, enrichmentObj, waybackObj, geoc
   const operatorCounts = {};
   for (const f of facilities) {
     if (f.corporate_name) {
-      operatorCounts[f.corporate_name] = (operatorCounts[f.corporate_name] || 0) + 1;
+      // By slug, so spelling variants of one corporate name count together
+      // ("AURORA RESIDENTIAL ALTERNATIVES INC" / "Aurora Residential
+      // Alternatives Inc"), as the operator pages group them.
+      operatorCounts[f.operatorKey] = (operatorCounts[f.operatorKey] || 0) + 1;
     }
   }
   return {

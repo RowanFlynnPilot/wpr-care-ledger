@@ -219,8 +219,18 @@ being cited for the third time." (`True`, or the count when the report
 gives one) — read by `mark_repeats()` from the citation's own stretch of
 the saved narrative and, like categories, reapplied every run. Never
 inferred from the same rule appearing twice; a report's summary count
-marks nothing. 2026-12-11: 162 of 791 citations in 70 reports (0018759's
-summary says two of 21 were repeats; two are marked). The widget and
+marks nothing. The count is how many times the rule has now been cited:
+"the third time" is 3, "x3" is 4 (the third repeat), and a hedged "at
+least the third time" is a plain repeat. Only a sentence within
+`REPEAT_REACH` (2,000 characters) of the citation's start counts: an
+umbrella citation restates the others' findings deep in its own (410107,
+March 4, 2025, N 196 — wrongly marked until an independent review,
+2026-12-11, which also caught "x3" being read as "third time"). The
+state's typo "The is a repeat" marks too. 166 of 791 citations
+(0018759's summary says two of 21 were repeats; two are marked). Known
+gap: `narrative()` labels two sections with a neighbouring citation's
+marker (0017158 2024-07-01, 0020912 2026-09-28); no repeat sentence
+falls in either. The widget and
 facility pages print "Repeat deficiency: Toxic substances (third time)"
 under a record's citations (`repeatSummary()`), the record summary
 counts them, the surveys CSV has `repeat_deficiencies`, and the
@@ -787,7 +797,9 @@ both CSVs, corrections — every count computed from the data; linked from
 the widget's "About this data" paragraph and every page's footer);
 `dist/operator/<name>/` for each operator the roster gives two or more
 facilities (55 on 2026-12-11; `operatorSlug()` in ledger.js, which merges
-spelling variants of one corporate name) — its facilities, totals and
+spelling variants of one corporate name — `shape()` keys
+`operatorCounts` and each facility's `operatorKey` by it, so the widget's
+operator brief and year-review count what the page counts) — its facilities, totals and
 every enforcement action with its letter, plus a note that counts cover
 the nine counties only and are not a ranking — with `dist/operator/`
 listing them; and `dist/county/<name>/` for each county: totals, the
@@ -805,7 +817,11 @@ builds `{why, ask}` pairs from the record: enforcement actions and fines
 complaints, repeat deficiencies, one question for each of the four most
 recently cited categories (`CATEGORY_QUESTIONS`) with the rest sharing
 one, a closed license at the same address, a probationary license — then
-`TOUR_BASICS`, four questions worth asking anywhere. `why` states what
+`TOUR_BASICS`, four questions worth asking anywhere. The ban question
+dates the order itself, never a letter extending it ("…and later
+extended the order"; where only an extension is held, "the state
+extended an order"); the earlier license named is the one that closed
+last. `why` states what
 the record shows; `ask` asks what has changed; the sheet says a citation
 is what the state found at the time and that it is not a rating. A
 license newer than its county's archive reads "since it was licensed
@@ -824,7 +840,11 @@ with none it leads with the records the state's search stopped listing
 (sepia, with the stamp); with neither, "No new enforcement actions this
 week". `CARD_WEEK=YYYY-MM-DD node scripts/facility-pages.mjs` redraws an
 earlier week for testing. The tip sheet links the page. Nothing posts
-automatically: a person reads the letters, then posts;
+automatically: a person reads the letters, then posts. `withClosed`
+counts the week's departed records that left with an unlisted closed
+facility, whatever their age; when there are any, the card and caption
+say the search "stops listing older inspections and closed facilities"
+instead of blaming the three-year window;
 the weekly reel, from the same `week.json`: `cd widget; npm run build;
 npm run reel` writes `reel-out/care-ledger-<week>.mp4` (1080×1920, 20 s,
 30 fps, ~1.2 MB) and a texting-size `-small` copy; `npm run reel --
