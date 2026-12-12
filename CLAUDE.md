@@ -839,6 +839,16 @@ feed. Facility pages link their county and operator; the widget's
 operator brief links "Page for this operator"; all are in the sitemap
 (lastmod = the latest change among their facilities) and the smoke and
 accessibility tests;
+`dist/facility/<slug>/feed.xml` for every facility — "Follow this
+facility" (`facilityFeed()`): an Atom feed of everything the ledger has
+seen happen to its record, newest first by the day the ledger saw it: a
+new inspection (with what came with it), a document posted later, a
+document the state replaced (and what changed), a record or the
+facility leaving the state's search, a closure (`closed_seen`). Fifty
+entries, ids that never change. The facility page's head advertises it,
+a "Follow this facility" section gives its address, and each open
+record links there. It is a feed, not email: there is no server and no
+mailing list; email would need a mail service the newsroom chooses;
 `dist/facility/<slug>/tour/` for every operating facility — "Questions
 to ask on a tour", a printable sheet (`tourPage()`; Print button, ruled
 space under each question, print CSS). `tourQuestions()` in ledger.js

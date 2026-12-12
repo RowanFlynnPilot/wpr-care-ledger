@@ -254,6 +254,16 @@ test("static facility page, index, feeds and sitemap", async ({ page, request })
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How the Care Ledger works");
   await expect(page.getByRole("heading", { name: "Facilities CSV" })).toBeVisible();
 
+  // Follow one facility: its own feed, linked from its page and its head.
+  await page.goto(`./facility/the-waterford-at-colby-${WATERFORD}/`);
+  await expect(page.getByRole("heading", { name: "Follow this facility" })).toBeVisible();
+  expect(await page.locator('link[type="application/atom+xml"]').getAttribute("href")).toMatch(
+    new RegExp(`/facility/the-waterford-at-colby-${WATERFORD}/feed\\.xml$`)
+  );
+  const own = await (await request.get(`./facility/the-waterford-at-colby-${WATERFORD}/feed.xml`)).text();
+  expect(own).toContain("the state replaced documents for the complaint investigation that ended Feb. 18, 2026");
+  expect(own.match(/<entry>/g).length).toBeGreaterThan(7);
+
   // Its printable tour sheet: questions from its own record, then the basics.
   await page.goto(`./facility/the-waterford-at-colby-${WATERFORD}/`);
   await page.getByRole("link", { name: /Questions to ask on a tour/ }).click();

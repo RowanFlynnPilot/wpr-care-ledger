@@ -2777,6 +2777,15 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
               >
                 Page for this facility
               </a>
+              <a
+                className="page-copy"
+                href={`${LEDGER_URL}facility/${facilitySlug(f)}/#follow`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="A feed of everything new on this facility's record"
+              >
+                Follow this facility
+              </a>
               {!f.closed && (
                 <a
                   className="page-copy"

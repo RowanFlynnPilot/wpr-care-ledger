@@ -215,7 +215,7 @@ function facilityPage(f) {
     title: `${name} (${city}) inspection and enforcement records | The Care Ledger`,
     description,
     path: `facility/${slug(f)}/`,
-    feed: countyFeed(f.county),
+    feed: { path: `facility/${slug(f)}/feed.xml`, title: `${name}: new on this facility's record` },
     // Its own share card (scripts/facility-cards.py draws it from `cards`).
     image: `og/${slug(f)}.png`,
     imageAlt: `${name}, ${city}: ${record}.`,
@@ -231,6 +231,8 @@ ${f.pageCopy ? `<p class="mono">State's page for this facility, <a href="${esc(f
 ${nearbyList(f)}
 <h2>Inspection history</h2>
 ${surveys ? `<ol class="timeline">\n${surveys}\n</ol>` : `<p>No inspection records since ${esc(since)}.</p>`}
+<h2 id="follow">Follow this facility</h2>
+<p>New inspections, enforcement actions and changes in what the state lists appear in <a href="feed.xml">this facility's feed</a> after each Monday update. Add its address to a feed reader, or to a service that turns a feed into email, to hear about them without checking back: <span class="mono">${esc(SITE)}facility/${esc(slug(f))}/feed.xml</span></p>
 <p>Know something about this facility? <a href="${esc(TIP_URL)}">Tell Wausau Pilot &amp; Review's reporters</a></p>
 <p class="mono"><a href="../">All ${db.facilities.length} facilities</a></p>
 </article>`,
@@ -757,6 +759,7 @@ for (const f of db.facilities) {
   const dir = join(dist, "facility", slug(f));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), facilityPage(f));
+  writeFileSync(join(dir, "feed.xml"), facilityFeed(f));
   if (!f.closed) {
     mkdirSync(join(dir, "tour"), { recursive: true });
     writeFileSync(join(dir, "tour", "index.html"), tourPage(f));
@@ -949,18 +952,108 @@ function atom(feed, items) {
   <summary type="text">${esc(summary)}</summary>
 </entry>`;
   });
+  return atomDoc({
+    ...feed,
+    subtitle: "State enforcement actions against assisted living facilities, as Wausau Pilot & Review's Care Ledger finds them each week.",
+    link: SITE,
+    updated: items[0]?.found || db.lastUpdated,
+    entries,
+  });
+}
+
+function atomDoc({ title, subtitle, path, link, updated, entries }) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-<title>${esc(feed.title)}</title>
-<subtitle>State enforcement actions against assisted living facilities, as Wausau Pilot &amp; Review's Care Ledger finds them each week.</subtitle>
-<link rel="self" href="${esc(SITE + feed.path)}"/>
-<link href="${esc(SITE)}"/>
-<id>${esc(SITE + feed.path)}</id>
-<updated>${stamp(items[0]?.found || db.lastUpdated)}</updated>
+<title>${esc(title)}</title>
+<subtitle>${esc(subtitle)}</subtitle>
+<link rel="self" href="${esc(SITE + path)}"/>
+<link href="${esc(link)}"/>
+<id>${esc(SITE + path)}</id>
+<updated>${updated}T12:00:00Z</updated>
 <author><name>Wausau Pilot &amp; Review</name><uri>https://wausaupilotandreview.com/</uri></author>
 ${entries.join("\n")}
 </feed>
 `;
+}
+
+// Follow one facility: facility/<slug>/feed.xml lists everything the ledger
+// has seen happen to its record, newest first by the day the ledger saw it
+// — a new inspection, a document posted later (an enforcement letter often
+// follows its report by weeks), a document the state replaced, a record or
+// the facility itself leaving the state's search, a closure. A family with
+// someone living there, or a reporter, subscribes once. Ids never change.
+function facilityFeed(f) {
+  const name = smartTitle(f.name);
+  const page = `${SITE}facility/${slug(f)}/`;
+  const tag = (s, part) => `tag:rowanflynnpilot.github.io,2026:care-ledger/${s.id.replaceAll("|", "/")}${part ? `/${part}` : ""}`;
+  const fineOf = (s) => (s.enr.fine ? `$${fmtNum(s.enr.fine)} forfeiture${s.enr.sanctions.includes("Accruing forfeiture") ? " (accruing)" : ""}` : "");
+  const events = [];
+  for (const s of f.surveys) {
+    const what = `${surveyLabel(s.survey_type).toLowerCase()} that ended ${fmtDate(s.exit_date)}`;
+    const late = (d) => (s.documents_first_seen?.[d.column] || s.first_seen) > s.first_seen;
+    const withIt = s.docs.filter((d) => !late(d));
+    const letter = withIt.some((d) => d.kind === "enforcement");
+    events.push({
+      found: s.first_seen,
+      order: s.exit_date,
+      id: tag(s),
+      title: `${name}: ${surveyLabel(s.survey_type).toLowerCase()}, ended ${fmtDate(s.exit_date)}${letter ? `, with an enforcement action${fineOf(s) ? ` (${fineOf(s)})` : ""}` : ""}`,
+      summary: [
+        s.enr.substantiated && (s.enr.substantiated === 1 ? "Complaint substantiated." : `${apNum(s.enr.substantiated).replace(/^./, (c) => c.toUpperCase())} complaints substantiated.`),
+        s.enr.citations.length ? `Cited: ${citeSummary(s.enr.citations)}.` : "",
+        repeatSummary(s.enr.citations) && `Called a repeat by the inspector: ${repeatSummary(s.enr.citations)}.`,
+        ...withIt.map((d) => `${DOC_LABELS[d.kind]}: ${SITE}${d.path}`),
+      ].filter(Boolean).join(" ") || "The state lists this inspection with no documents.",
+    });
+    for (const d of s.docs.filter(late)) {
+      events.push({
+        found: s.documents_first_seen[d.column],
+        order: s.exit_date,
+        id: tag(s, d.column),
+        title: `${name}: ${DOC_LABELS[d.kind].toLowerCase()} posted for the ${what}${d.kind === "enforcement" && fineOf(s) ? ` (${fineOf(s)})` : ""}`,
+        summary: `${DOC_LABELS[d.kind]}: ${SITE}${d.path}`,
+      });
+    }
+    const revised = Object.values(s.revisions || {}).flat().map((r) => r.first_seen).sort().at(-1);
+    if (revised) {
+      events.push({
+        found: revised,
+        order: s.exit_date,
+        id: tag(s, `revised-${revised}`),
+        title: `${name}: the state replaced documents for the ${what}`,
+        summary: `${revisionChanges(s.revision) ? `What changed: ${revisionChanges(s.revision)}. ` : ""}The originals are kept in the ledger.`,
+      });
+    }
+    if (s.expired_from_state && s.expired_on) {
+      events.push({
+        found: s.expired_on,
+        order: s.exit_date,
+        id: tag(s, "no-longer-listed"),
+        title: `${name}: the state's search no longer lists the ${what}`,
+        summary: "The record and its documents are kept in the ledger.",
+      });
+    }
+  }
+  const own = (found, part, title, summary) =>
+    found && events.push({ found, order: "9", id: `tag:rowanflynnpilot.github.io,2026:care-ledger/${f.license}/${part}`, title, summary });
+  own(f.closed_seen, "closed", `${name}: the state's roster shows the license closed ${fmtDate(f.date_closed)}`, "Its inspection records stay in the ledger.");
+  own(f.unlisted_on, "unlisted", `${name}: no longer listed in the state's Provider Search`, `The state last listed it ${fmtDate(f.last_seen)}. Its records are kept in the ledger.`);
+  events.sort((a, b) => b.found.localeCompare(a.found) || b.order.localeCompare(a.order));
+  return atomDoc({
+    title: `${name} (${titleCase(f.city)}): state inspection records`,
+    subtitle: `Everything new on this facility's record in Wausau Pilot & Review's Care Ledger: inspections, enforcement actions, and changes in what the state lists.`,
+    path: `facility/${slug(f)}/feed.xml`,
+    link: page,
+    updated: events[0]?.found || f.first_seen,
+    entries: events.slice(0, 50).map((e) => `<entry>
+  <title>${esc(e.title)}</title>
+  <link href="${esc(page)}"/>
+  <id>${esc(e.id)}</id>
+  <published>${e.found}T12:00:00Z</published>
+  <updated>${e.found}T12:00:00Z</updated>
+  <summary type="text">${esc(e.summary)}</summary>
+</entry>`),
+  });
 }
 
 writeFileSync(join(dist, LEDGER_FEED.path), atom(LEDGER_FEED, actions));
