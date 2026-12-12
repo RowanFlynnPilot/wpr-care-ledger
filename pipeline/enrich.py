@@ -237,39 +237,74 @@ def parse_enforcement(text):
             "sod_ref": sod_ref}, warn
 
 
+DEFICIENCY = r"(?:deficient\s+practices?|defic\w+|violations?|citations?)"  # and the state's typos: "deficiences"
+COUNTED = re.compile(
+    rf"(?:\b(?P<total>a\s+total\s+of)\s+)?\b(?P<n>{number_words(WORD_NUM.keys() - {'the', 'no'})}|\d+)\s*"
+    rf"(?:\((?P<d>\d+)\)\s*)?(?:(?:identified|total)\s+)?(?:(?P<q>new|repeat|additional)\s+)?{DEFICIENCY}"
+    r"(?:\s+of\s+(?:Chapter\s+)?DHS\s+\d+)?\s*(?:(?:was|were|will\s+be)\s+)?"
+    r"(?P<v>identifi?ed|found|issued|cited|noted)?(?P<t>\s+in\s+total)?"
+    r"(?!\s+in\s+(?:the\s+)?(?:statement|sod)\b)", re.I)
+
+
+def stated_deficiencies(text):
+    """How many deficiencies the report's own summary says the visit found,
+    or None when it doesn't say. Never guessed from the citations.
+
+    Read from the summary (the "Initial Comments" before the first cited
+    rule), in every way the state words it: "One repeat deficiency was
+    identified", "Twenty one deficiencies…" (a compound once read as 1),
+    "Thirteen (13) new deficiencies…" (the figure in parentheses wins), "2
+    deficient practices were identified", "Two deficiencies identified",
+    "3 violations of Chapter DHS 83 were issued", "there was 1 deficiency",
+    "resulting in 1 deficiency",
+    "resulted in 2 deficient practices", and the typos "identifed",
+    "deficiences". A stated total wins ("A total of 15…", "Four (4)
+    deficiencies were identified in total"). Otherwise parts add up: "one
+    repeat deficiency … and one new deficiency" is 2, "1 identified
+    deficient practice … 8 additional" is 9 — but a plain count beside a
+    new or repeat one is already the total ("Three deficiencies were
+    identified. Two were repeat"). Zero only when stated: "0 violations…
+    were issued", "no deficiencies were identified", "with no
+    deficiencies". A follow-up visit first recounts the earlier report —
+    "The deficiency identified in statement of deficiency (SOD) KZEG11 was
+    corrected", "Four of 4 previous deficiencies were corrected" — which
+    is no count of this visit's."""
+    at = re.search(r"initial\s+comments", text, re.I)
+    window = text[at.end() if at else 0:]
+    rule = re.search(r"This\s+(?:Rule|LICENSURE\s+REQUIREMENT)\s+is\s+not\s+met", window, re.I)
+    window = window[:min(rule.start() if rule else 2500, 2500)]
+    parts = {}
+    for m in COUNTED.finditer(window):
+        lead = window[max(0, m.start() - 14):m.start()].lower()
+        # A count needs its verb, or to follow "resulted in" / "there was",
+        # or to share the next count's verb ("1 new deficiency and 1 repeat
+        # deficiency were identified").
+        if not (m.group("v") or m.group("total")
+                or re.search(r"(?:result(?:ed|ing)\s+in|there\s+(?:was|were))\s*$", lead)
+                or re.match(r"\s*,?\s*and\s+(?:\w+\s+\(\d+\)|\d+|one|two|three|four|five)\s", window[m.end():], re.I)):
+            continue
+        n = int(m.group("d")) if m.group("d") else num(m.group("n"))
+        if n is None:
+            continue
+        if m.group("total") or m.group("t"):
+            return n
+        parts.setdefault((m.group("q") or "").lower(), n)
+    if parts:
+        if "" in parts:  # a plain count is the total, unless the rest are "additional" to it
+            return parts[""] + parts.get("additional", 0)
+        return sum(parts.values())
+    if re.search(rf"\bno\s+(?:(?:new|repeat|additional)\s+)?{DEFICIENCY}", window, re.I):
+        return 0
+    return None
+
+
 def parse_sod(text):
     census = None
     m = re.search(r"Census:\s*(\d+)", text)
     if m:
         census = int(m.group(1))
 
-    # The summary's count, in every way the state words it: "One repeat
-    # deficiency was identified", "Twenty one deficiencies…" (a compound
-    # once read as 1), "Thirteen (13) new deficiencies…" (the figure in
-    # parentheses wins), "A total of 15…", "2 deficient practices were
-    # identified", "Two deficiencies identified", and the state's own
-    # "identifed" typo. Zero only when stated: "no deficient practices were
-    # identified", "no new citations were issued", "no deficiencies will be
-    # issued". Otherwise None — never guessed from the citations.
-    # Follow-up visits first recount the earlier report — "The deficiency
-    # identified in statement of deficiency (SOD) KZEG11 was corrected" —
-    # so "the" is no count, and nothing "identified in" a statement counts.
-    deficiencies = None
-    m = re.search(
-        rf"\b({number_words(WORD_NUM.keys() - {'the'})}|\d+)\s*(?:\((\d+)\)\s*)?"
-        r"(?:(?:new|repeat|additional)\s+)?(?:deficienc(?:y|ies)|deficient\s+practices?)\s+"
-        r"(?:(?:was|were)\s+)?(?:identifi?ed|found)"
-        r"(?!\s+in\s+(?:the\s+)?(?:statement|sod)\b)",
-        text, re.I,
-    )
-    if m:
-        deficiencies = int(m.group(2)) if m.group(2) else num(m.group(1))
-    if deficiencies is None and re.search(
-        r"\bno\s+(?:new\s+|repeat\s+)?(?:deficienc(?:y|ies)|deficient\s+practices?|citations?)\s+"
-        r"(?:(?:was|were|will\s+be)\s+)?(?:identifi?ed|issued|cited|found)",
-        text, re.I,
-    ):
-        deficiencies = 0
+    deficiencies = stated_deficiencies(text)
 
     # "Two of 8 complaints were substantiated" counts two, not eight. Only
     # the first statement of each kind counts: it is the survey summary on
@@ -322,9 +357,13 @@ def parse_sod(text):
             by_key[key] = {"tag": tag, "code": code, "title": title}
     citations = list(by_key.values())
 
+    # The report's own count against the rules read from it: a difference
+    # is a missed or doubled citation, or a new wording of the count (an
+    # audit of all 569 reports, 2026-12-12: 551 agree, 16 state no count,
+    # and two of the state's own summaries count one fewer than they cite).
     warn = None
-    if deficiencies and not citations:
-        warn = f"{deficiencies} deficiencies stated but no citation tags parsed"
+    if deficiencies is not None and deficiencies != len(citations):
+        warn = f"{deficiencies} deficiencies stated but {len(citations)} citations parsed"
     return {"kind": "sod", "census": census, "deficiencies": deficiencies,
             "complaints_substantiated": substantiated,
             "complaints_unsubstantiated": unsubstantiated,

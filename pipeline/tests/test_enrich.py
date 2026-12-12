@@ -306,6 +306,42 @@ class StatementsOfDeficiency(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(enrich.parse_sod(text)[0]["deficiencies"], want)
 
+    # Every wording found in an audit of all 569 reports against their own
+    # cited rules (2026-12-12): parts add up, a stated total wins, a plain
+    # count beside a repeat count is already the total.
+    def test_counts_as_the_summary_words_them(self):
+        cases = {
+            "two (2) of the three (3) previous deficiencies were corrected, one (1) repeat deficiency "
+            "was identified and one (1) new deficiency was identified.": 2,
+            "Two (2) of 4 deficiencies from Statement of Deficiency (SOD) #EXDO11 were corrected. Two (2) new "
+            "deficiencies were identified. Four (4) deficiencies were identified in total.": 4,
+            "As a result of the survey, 1 new deficiency and 1 repeat deficiency were identified.": 2,
+            "Three deficiencies were identified. Two deficiencies were repeat deficiencies.": 3,
+            "Eight deficiencies were identified. Two of 8 deficincies were repeat violations (see SOD FMFT12).": 8,
+            "One complaint was substantiated and resulted in 1 identified deficient practice. As a result of "
+            "the verification visit, 8 additional deficient practices were identified.": 9,
+            "As a result of the investigation, 0 violations of Chapter DHS 83 were issued.": 0,
+            "As a result of the investigation, 0 violations of DHS 83 were issued.": 0,
+            "As a result of the survey, 3 violations of Chapter DHS 83 were issued.": 3,
+            "there was 1 deficiency of Chapter DHS 88": 1,
+            "1 complaint was substantiated resulting in 1 deficiency, 3 complaints were unsubstantiated.": 1,
+            "The complaint was substantiated and resulted in 2 deficient practices.": 2,
+            "one (1) new deficiency was issued.": 1,
+            "No deficiences identified.": 0,
+            "the complaint was unsubstantiated, with no deficiencies.": 0,
+            "No additional violations were identified.": 0,
+            "A total of 15 deficiencies were identified.": 15,
+            "verify correction of 8 previous deficiencies and review 1 self-report. Thirteen (13) new "
+            "deficiencies were identified.": 13,
+            # Nothing said about this visit's own findings: unknown, not zero.
+            "As a result all previous citations were corrected.": None,
+            "Four of 4 previous deficiencies were corrected.": None,
+            "The complaint was unsubstantiated. Census: 9": None,
+        }
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(enrich.stated_deficiencies(text), want)
+
     def test_no_count_stated_is_none_not_zero(self):
         self.assertIsNone(enrich.parse_sod(
             "The deficiency identified in Statement of Deficiency (SOD) 5G1Y11, dated "

@@ -211,7 +211,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0009226/2026-02-17_desk-review_enforcement.pdf": {
@@ -245,7 +245,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0009393/2024-06-25_survey-complaint_enforcement.pdf": {
@@ -428,7 +428,7 @@
     ],
     "complaints_substantiated": 5,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0009724/2025-05-06_complaint-vv_sod.pdf": {
@@ -945,7 +945,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 1,
     "kind": "sod"
   },
   "archive/0011754/2025-10-06_verification-visit_sod.pdf": {
@@ -1561,7 +1561,7 @@
     ],
     "complaints_substantiated": 2,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 3,
     "kind": "sod"
   },
   "archive/0012042/2025-04-29_survey-complaint-self-report_enforcement.pdf": {
@@ -1640,7 +1640,7 @@
     ],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": 1,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0012042/2026-06-30_verification-visit_sod.pdf": {
@@ -1864,7 +1864,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 2,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0012240/2025-05-13_survey-complaint_sod.pdf": {
@@ -2274,7 +2274,7 @@
     ],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0013040/2024-11-07_verification-visit_sod.pdf": {
@@ -2565,7 +2565,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0013397/2025-08-20_verification-visit_enforcement.pdf": {
@@ -3021,7 +3021,7 @@
     ],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 4,
     "kind": "sod"
   },
   "archive/0013785/2024-06-19_complaint_sod.pdf": {
@@ -3169,7 +3169,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0014369/2023-10-19_complaint_sod.pdf": {
@@ -3177,7 +3177,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0014369/2025-09-03_survey_sod.pdf": {
@@ -3531,7 +3531,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0015224/2025-10-03_survey_sod.pdf": {
@@ -4212,7 +4212,7 @@
     ],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": 2,
+    "deficiencies": 4,
     "kind": "sod"
   },
   "archive/0015453/2024-03-25_survey-complaint-vv_sod.pdf": {
@@ -4717,7 +4717,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 3,
-    "deficiencies": null,
+    "deficiencies": 1,
     "kind": "sod"
   },
   "archive/0015632/2024-02-09_complaint_sod.pdf": {
@@ -4872,7 +4872,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 3,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0015632/2026-08-19_complaint_sod.pdf": {
@@ -4944,7 +4944,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 0,
-    "deficiencies": 1,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0015634/2024-01-02_complaint_sod.pdf": {
@@ -5656,7 +5656,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0016514/2024-06-19_survey_sod.pdf": {
@@ -5972,7 +5972,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 2,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0016877/2024-06-05_complaint_sod.pdf": {
@@ -7239,7 +7239,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 3,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0017439/2025-02-13_survey-complaint-vv_enforcement.pdf": {
@@ -7508,7 +7508,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0017638/2026-08-06_survey-complaint_sod.pdf": {
@@ -9970,7 +9970,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 1,
     "kind": "sod"
   },
   "archive/0019609/2024-06-18_survey-complaint_enforcement.pdf": {
@@ -10119,7 +10119,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0019733/2024-07-22_survey_sod.pdf": {
@@ -10183,7 +10183,7 @@
     "citations": [],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
-    "deficiencies": null,
+    "deficiencies": 0,
     "kind": "sod"
   },
   "archive/0019818/2025-11-05_survey-complaint_sod.pdf": {
@@ -11251,7 +11251,7 @@
     ],
     "complaints_substantiated": 1,
     "complaints_unsubstantiated": 4,
-    "deficiencies": 8,
+    "deficiencies": 9,
     "kind": "sod"
   },
   "archive/410107/2025-08-27_complaint_enforcement.pdf": {

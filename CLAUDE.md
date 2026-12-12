@@ -244,6 +244,17 @@ identified" = 0), never the earlier report a follow-up visit recounts
 first ("The deficiency identified in statement of deficiency (SOD) …
 was corrected"), and None when no count is stated; corrected 2026-11-06,
 which filled 110 counts and fixed one (0018759: 1 → 21).
+`stated_deficiencies()` reads it from the summary only (the Initial
+Comments before the first cited rule): a stated total wins ("Four (4)
+deficiencies were identified in total"), parts add up ("one repeat
+deficiency … and one new deficiency" is 2; "1 identified deficient
+practice … 8 additional" is 9), a plain count beside a repeat count is
+already the total, and "violations", "citations", "there was 1",
+"resulting in 1" and the state's typos count. Audited 2026-12-12 against
+every report's own cited rules: 551 of 569 agree, 16 state no count, two
+of the state's summaries count one fewer than they cite (0015957,
+2024-05-20 and 2024-08-08). A difference warns at parse, so the audit
+repeats itself each Monday.
 **The 2026 form.** From about August 2026 the state prints statements
 in a new layout ("AND PLAN OF CORRECTIONS"): each citation is its title
 alone on a line, its rule code alone on the next, the quoted rule, then
