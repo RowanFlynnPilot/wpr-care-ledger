@@ -825,6 +825,20 @@ with none it leads with the records the state's search stopped listing
 week". `CARD_WEEK=YYYY-MM-DD node scripts/facility-pages.mjs` redraws an
 earlier week for testing. The tip sheet links the page. Nothing posts
 automatically: a person reads the letters, then posts;
+the weekly reel, from the same `week.json`: `cd widget; npm run build;
+npm run reel` writes `reel-out/care-ledger-<week>.mp4` (1080×1920, 20 s,
+30 fps, ~1.2 MB) and a texting-size `-small` copy; `npm run reel --
+--stills 0,5,12,19` writes review stills instead. `scripts/reel/
+reel.src.html` is the composition — four pages (cover, the week's
+number rolling up, the facilities one by one or the three-year line
+sweeping over a row of dots, an end card where the stamp lands), every
+frame a function of time (`seek(t)`; no clocks, transitions or random
+calls) — filled in by `scripts/reel/build.mjs` and rendered with the
+html-video skill's renderer (`~/.claude/skills/html-video`, or
+`HTML_VIDEO_SKILL`; needs Edge or Chrome and ffmpeg). Local only and
+gitignored: the deploy renders no video. Silent by design, captions
+carry it. The dots in the three-year picture are a diagram, not that
+week's records. `URL_TEXT` in build.mjs is the address on the end card;
 `dist/explainer/how-a-record-disappears/` — a scroll-told explainer
 (`explainerPage()`): one real facility's record (`STORY_LICENSE`, Acorn
 Hill) as a sticky SVG timeline with two lanes, the state's search and

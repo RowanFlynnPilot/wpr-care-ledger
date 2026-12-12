@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Care Ledger: this week</title>
+<style>
+/* The weekly reel: 20 seconds, 1080 x 1920, silent — the captions carry it.
+   Every frame is a pure function of time: seek(t) sets every style from t
+   alone (the html-video contract), so a headless browser can step it into
+   an MP4. build.mjs fills in WEEK from dist/social/week.json; the same
+   data draws the weekly card. Newspack "Joseph": Oswald over Merriweather,
+   newsprint white, enforcement red, the ledger's sepia. */
+@font-face { font-family: Oswald; src: url("../scripts/fonts/Oswald[wght].ttf"); font-weight: 200 700 }
+@font-face { font-family: Merriweather; src: url("../node_modules/@fontsource/merriweather/files/merriweather-latin-400-normal.woff2"); font-weight: 400 }
+@font-face { font-family: Merriweather; src: url("../node_modules/@fontsource/merriweather/files/merriweather-latin-400-italic.woff2"); font-weight: 400; font-style: italic }
+:root { --ink: #111; --soft: #444; --muted: #6c6c6c; --red: #b32d2e; --sepia: #7d582f; --wash: #f1e8d8; --line: #e0e0e0;
+  --head: Oswald, "Helvetica Neue", Arial, sans-serif; --body: Merriweather, Georgia, serif }
+html, body { margin: 0; background: #fff }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #fff; font-family: var(--body); color: var(--ink) }
+.scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fff; visibility: hidden; will-change: transform }
+.scene.turning { box-shadow: -30px 0 60px rgba(0, 0, 0, .22) }
+.abs { position: absolute; margin: 0 }
+.fx { will-change: transform, opacity }
+.odo { display: inline-flex; overflow: hidden; height: var(--h); line-height: var(--h); font-variant-numeric: tabular-nums; vertical-align: top }
+.odo .oc { display: block; height: var(--h); overflow: hidden }
+.odo .os, .odo .os span { display: block }
+.odo .os span { height: var(--h) }
+
+/* The flag, on every scene. */
+.flag { left: 72px; top: 150px; width: 936px; display: flex; align-items: center; gap: 26px }
+.flag img.seal { width: 132px; height: 132px }
+.flag .wm { display: block; height: 34px; width: auto }
+.flag p { margin: 8px 0 0; font: 700 62px/1 var(--head); letter-spacing: .01em }
+.rule { left: 72px; top: 318px; width: 936px; height: 12px; border-top: 6px solid var(--ink); border-bottom: 2px solid var(--ink); box-sizing: border-box }
+.kicker { left: 72px; top: 372px; font: 600 34px/1 var(--head); letter-spacing: .14em; color: var(--muted); text-transform: uppercase }
+.stack { left: 72px; width: 936px; display: flex; flex-direction: column }
+
+/* Scene 0: the cover */
+.c-stack { top: 640px; gap: 44px }
+.c-h { margin: 0; font: 700 128px/1.02 var(--head); text-transform: uppercase; letter-spacing: -.005em }
+.c-h span { display: block }
+.c-sub { margin: 0; font: italic 400 44px/1.45 var(--body); color: var(--soft) }
+
+/* Scene 1: the number */
+.n-stack { top: 600px; gap: 8px }
+.n-num { margin: 0; font: 700 420px/1 var(--head); letter-spacing: -.02em }
+.n-label { margin: 0; font: 700 92px/1.04 var(--head); text-transform: uppercase }
+.n-label span { display: block }
+.n-sub { margin: 26px 0 0; font: 400 50px/1.3 var(--head) }
+.n-cap { margin: 56px 0 0; font: 400 42px/1.5 var(--body); color: var(--soft) }
+
+/* Scene 2a: the week's facilities */
+.l-h { left: 72px; top: 520px; font: 700 60px/1.1 var(--head); text-transform: uppercase }
+.list { left: 72px; top: 640px; width: 936px; display: flex; flex-direction: column }
+.item { border-top: 2px solid var(--line); padding: 26px 0 24px }
+.item b { display: block; font: 600 62px/1.12 var(--head) }
+.item span { display: block; margin-top: 8px; font: 400 40px/1.2 var(--head); color: var(--soft) }
+.item span i { font-style: normal; color: var(--red) }
+.more { margin: 22px 0 0; font: 400 38px/1 var(--head); color: var(--muted) }
+
+/* Scene 2b: the three-year line */
+.w-h { left: 72px; top: 540px; width: 936px; font: 700 76px/1.06 var(--head); text-transform: uppercase }
+.lane { left: 72px; font: 600 32px/1 var(--head); letter-spacing: .1em }
+.rail { left: 72px; width: 936px; height: 4px; background: #c9c9c9 }
+.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #6c6c6c; border: 4px solid #fff; box-sizing: border-box }
+.dot.enf { background: var(--red); width: 56px; height: 56px; margin: -28px 0 0 -28px }
+.shade { left: 72px; top: 880px; width: 936px; height: 150px; background: var(--wash); transform-origin: 0 50% }
+.edge { top: 860px; left: 72px; width: 0; height: 190px; border-left: 5px dashed var(--sepia) }
+.edge-lab { top: 1062px; left: 72px; font: 600 30px/1 var(--head); letter-spacing: .04em; color: var(--sepia); white-space: nowrap }
+.w-cap { left: 72px; top: 1400px; width: 936px; font: 400 44px/1.5 var(--body); color: var(--soft) }
+
+/* Scene 3: the end card */
+.e-stack { top: 620px; gap: 44px }
+.e-h { margin: 0; font: 700 132px/1 var(--head); text-transform: uppercase }
+.e-h span { display: block }
+.e-p { margin: 0; font: 400 46px/1.5 var(--body); color: var(--soft) }
+.e-url { margin: 0; font: 600 44px/1.2 var(--head); letter-spacing: .01em }
+.stamp { left: 150px; top: 1420px; width: 780px; white-space: nowrap; padding: 26px 0 30px; border: 8px solid var(--sepia); outline: 2px solid var(--sepia); outline-offset: -18px; text-align: center; font: 600 76px/1 var(--head); letter-spacing: .02em; color: var(--sepia) }
+.foot { left: 72px; top: 1740px; width: 936px; font: 500 30px/1 var(--head); letter-spacing: .26em; color: var(--muted) }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="scene" id="s0">
+    <div class="abs flag"><img class="seal" src="../public/brand/wpr-typewriter.png" alt=""><div><img class="wm" src="../public/brand/wpr-wordmark.png" alt=""><p>THE CARE LEDGER</p></div></div>
+    <span class="abs rule"></span>
+    <p class="abs kicker" id="k0"></p>
+    <div class="abs stack c-stack">
+      <h1 class="c-h"><span class="fx" id="c1">This week in</span><span class="fx" id="c2">assisted living</span><span class="fx" id="c3">oversight</span></h1>
+      <p class="c-sub fx" id="c-sub">State inspection records for nine central Wisconsin counties, kept after the state stops showing them.</p>
+    </div>
+  </section>
+
+  <section class="scene" id="s1">
+    <div class="abs flag"><img class="seal" src="../public/brand/wpr-typewriter.png" alt=""><div><img class="wm" src="../public/brand/wpr-wordmark.png" alt=""><p>THE CARE LEDGER</p></div></div>
+    <span class="abs rule"></span>
+    <p class="abs kicker" id="k1"></p>
+    <div class="abs stack n-stack">
+      <p class="n-num" id="n-num"><span class="odo" id="count" data-h="420"></span></p>
+      <p class="n-label fx" id="n-label"></p>
+      <p class="n-sub fx" id="n-sub"></p>
+      <p class="n-cap fx" id="n-cap"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="abs flag"><img class="seal" src="../public/brand/wpr-typewriter.png" alt=""><div><img class="wm" src="../public/brand/wpr-wordmark.png" alt=""><p>THE CARE LEDGER</p></div></div>
+    <span class="abs rule"></span>
+    <p class="abs kicker" id="k2"></p>
+    <div id="listed">
+      <p class="abs l-h">Posted by the state this week</p>
+      <div class="abs list" id="list"></div>
+    </div>
+    <div id="window">
+      <p class="abs w-h">The state shows three years. Then it stops.</p>
+      <span class="abs shade fx" id="shade"></span>
+      <span class="abs edge fx" id="edge"></span>
+      <p class="abs edge-lab fx" id="edge-lab">three years ago ▸</p>
+      <p class="abs lane" style="top: 826px" id="lane1">THE STATE'S SEARCH</p>
+      <span class="abs rail" style="top: 953px"></span>
+      <div id="dots1"></div>
+      <p class="abs lane fx" style="top: 1150px; color: var(--sepia)" id="lane2">THE CARE LEDGER</p>
+      <span class="abs rail fx" style="top: 1253px" id="rail2"></span>
+      <div id="dots2"></div>
+      <p class="abs w-cap fx" id="w-cap">Older inspections drop out of Wisconsin's public search. The ledger keeps every one, with its reports and enforcement letters.</p>
+    </div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="abs flag"><img class="seal" src="../public/brand/wpr-typewriter.png" alt=""><div><img class="wm" src="../public/brand/wpr-wordmark.png" alt=""><p>THE CARE LEDGER</p></div></div>
+    <span class="abs rule"></span>
+    <div class="abs stack e-stack">
+      <h2 class="e-h"><span class="fx" id="e1">Look up</span><span class="fx" id="e2">any facility</span></h2>
+      <p class="e-p fx" id="e-p"></p>
+      <p class="e-url fx" id="e-url"></p>
+    </div>
+    <p class="abs stamp fx" id="stamp">HELD IN THE LEDGER</p>
+    <p class="abs foot fx" id="foot">WHERE LOCALS LOOK FIRST FOR NEWS</p>
+  </section>
+</div>
+<script>
+window.COMPOSITION = { width: 1080, height: 1920, fps: 30, duration: 20 };
+const WEEK = /*WEEK*/null;   // dist/social/week.json, inlined by build.mjs
+const URL_TEXT = /*URL*/"";  // where the tool lives, as printed on the end card
+
+// ---- The engine (html-video's): nothing reads the clock; seek(t) is the only entry point. ----
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 40; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const OUT = bezier(.16, 1, .3, 1);
+const INOUT = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const BACK = (k) => 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2);
+const p = (t, a, b, e = OUT) => (t <= a ? 0 : t >= b ? 1 : e((t - a) / (b - a)));
+const lerp = (a, b, k) => a + (b - a) * k;
+const $ = (id) => document.getElementById(id);
+function arrive(el, k, dy = 60) { el.style.opacity = k; el.style.transform = 'translateY(' + ((1 - k) * dy).toFixed(1) + 'px)'; }
+const ODOS = {};
+function odoRoll(id, t, start, each = 0.12, dur = 1.5) {
+  const o = ODOS[id];
+  o.cols.forEach((c, j) => {
+    const a = start + (o.cols.length - 1 - j) * each;
+    c.strip.style.transform = 'translateY(' + (-(10 + c.d) * p(t, a, a + dur, BACK) * o.h).toFixed(1) + 'px)';
+  });
+}
+function buildOdometers() {
+  document.querySelectorAll('.odo').forEach((el) => {
+    const h = Number(el.dataset.h), cols = [];
+    el.style.setProperty('--h', h + 'px');
+    for (const ch of el.dataset.v) {
+      const c = document.createElement('span');
+      if (/\d/.test(ch)) {
+        c.className = 'oc';
+        const strip = document.createElement('span');
+        strip.className = 'os';
+        for (let i = 0; i < 20; i++) { const d = document.createElement('span'); d.textContent = String(i % 10); strip.appendChild(d); }
+        c.appendChild(strip);
+        cols.push({ strip, d: Number(ch) });
+      } else c.textContent = ch;
+      el.appendChild(c);
+    }
+    ODOS[el.id] = { cols, h };
+  });
+}
+
+// ---- This week's content: three shapes, as on the weekly card. ----
+const N = WEEK.actions.length;
+const MODE = N ? 'actions' : WEEK.stopped ? 'stopped' : 'quiet';
+const money = (n) => '$' + n.toLocaleString('en-US');
+const COPY = {
+  actions: { n: N, color: 'var(--red)', label: ['New enforcement', N === 1 ? 'action' : 'actions'],
+    sub: WEEK.fines ? money(WEEK.fines) + ' in fines assessed' : '',
+    cap: 'Posted by the state since last Monday for assisted living facilities in central Wisconsin.' },
+  stopped: { n: WEEK.stopped, color: 'var(--sepia)', label: [WEEK.stopped === 1 ? 'Record left' : 'Records left', "the state's search"],
+    sub: 'All kept in the Care Ledger',
+    cap: 'No new enforcement actions were posted this week.' },
+  quiet: { n: WEEK.total, color: 'var(--ink)', label: ['Enforcement actions', 'on record'],
+    sub: 'For ' + WEEK.facilities + ' facilities since 2023',
+    cap: 'No new enforcement actions were posted this week.' },
+}[MODE];
+
+['k0', 'k1', 'k2'].forEach((id) => { $(id).textContent = 'Week of ' + WEEK.label; });
+$('count').dataset.v = COPY.n.toLocaleString('en-US');
+$('n-num').style.color = COPY.color;
+$('n-label').innerHTML = COPY.label.map((s) => '<span>' + s + '</span>').join('');
+$('n-sub').textContent = COPY.sub;
+$('n-sub').style.color = COPY.color;
+$('n-cap').textContent = COPY.cap;
+$('listed').style.display = MODE === 'actions' ? '' : 'none';
+$('window').style.display = MODE === 'actions' ? 'none' : '';
+const SHOWN = WEEK.actions.slice(0, 4);
+SHOWN.forEach((a, i) => {
+  const el = document.createElement('div');
+  el.className = 'item fx';
+  el.id = 'it' + i;
+  const b = document.createElement('b');
+  b.textContent = a.name;
+  const s = document.createElement('span');
+  s.textContent = a.city;
+  if (a.fine) { const f = document.createElement('i'); f.textContent = ' · ' + money(a.fine) + ' forfeiture' + (a.accruing ? ' (accruing)' : ''); s.appendChild(f); }
+  el.append(b, s);
+  $('list').appendChild(el);
+});
+if (N > SHOWN.length) { const m = document.createElement('p'); m.className = 'more fx'; m.id = 'more'; m.textContent = '+ ' + (N - SHOWN.length) + ' more'; $('list').appendChild(m); }
+
+// The three-year picture: twelve inspections on a rail, placed by index
+// (never a random call); the line sweeps over the first few.
+const DOTS = [0.05, 0.11, 0.2, 0.26, 0.37, 0.45, 0.52, 0.63, 0.7, 0.79, 0.88, 0.95];
+const ENF = [1, 3, 6, 9];
+const COVER = MODE === 'stopped' ? Math.min(Math.max(WEEK.stopped, 2), 6) : 4;
+const EDGE_X = ((DOTS[COVER - 1] + DOTS[COVER]) / 2) * 936;
+function dots(into, top, prefix) {
+  DOTS.forEach((x, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot fx' + (ENF.includes(i) ? ' enf' : '');
+    d.id = prefix + i;
+    d.style.left = (72 + x * 936) + 'px';
+    d.style.top = top + 'px';
+    $(into).appendChild(d);
+  });
+}
+dots('dots1', 955, 'a');
+dots('dots2', 1255, 'b');
+$('e-p').textContent = 'Every inspection report and enforcement letter for ' + WEEK.facilities + ' assisted living facilities, free to search.';
+$('e-url').textContent = URL_TEXT;
+
+const TURN = 0.6;
+const PAGES = [[null, 3.4], [3.4, 9.5], [9.5, 15.5], [15.5, null]];
+
+function seek(t) {
+  PAGES.forEach(([tin, tout], i) => {
+    const el = $('s' + i);
+    const inK = tin === null ? 1 : p(t, tin, tin + TURN, INOUT);
+    const outK = tout === null ? 0 : p(t, tout, tout + TURN, INOUT);
+    el.style.visibility = (tin === null || t >= tin) && (tout === null || t < tout + TURN) ? 'visible' : 'hidden';
+    el.style.zIndex = i;
+    el.style.transform = 'translateX(' + (inK < 1 ? lerp(1080, 0, inK) : -240 * outK).toFixed(2) + 'px)';
+    el.classList.toggle('turning', inK > 0 && inK < 1);
+  });
+
+  // The cover: composed at frame 0 (it is the thumbnail); the lines settle.
+  ['c1', 'c2', 'c3'].forEach((id, i) => { $(id).style.transform = 'translateY(' + ((1 - p(t, 0.05 + i * 0.12, 1.1 + i * 0.12)) * 26).toFixed(1) + 'px)'; });
+  arrive($('c-sub'), p(t, 0.9, 1.7), 30);
+
+  // The number.
+  odoRoll('count', t, 4.1);
+  arrive($('n-label'), p(t, 4.5, 5.3), 50);
+  arrive($('n-sub'), p(t, 5.6, 6.3), 30);
+  arrive($('n-cap'), p(t, 6.6, 7.3), 24);
+
+  // The week's facilities, one by one.
+  SHOWN.forEach((a, i) => arrive($('it' + i), p(t, 10.3 + i * 0.75, 11.0 + i * 0.75), 44));
+  if ($('more')) arrive($('more'), p(t, 10.3 + SHOWN.length * 0.75, 11.0 + SHOWN.length * 0.75), 20);
+
+  // The three-year line sweeps in; what it passes fades from the state's
+  // rail, and the ledger's rail arrives holding every dot.
+  const sweep = p(t, 10.6, 12.4, INOUT);
+  $('shade').style.transform = 'scaleX(' + ((EDGE_X / 936) * sweep).toFixed(4) + ')';
+  $('edge').style.transform = 'translateX(' + (EDGE_X * sweep).toFixed(1) + 'px)';
+  $('edge').style.opacity = p(t, 10.4, 10.8);
+  $('edge-lab').style.transform = 'translateX(' + (EDGE_X * sweep + 14).toFixed(1) + 'px)';
+  $('edge-lab').style.opacity = p(t, 12.2, 12.8);
+  DOTS.forEach((x, i) => {
+    const passed = i < COVER ? p(t, 10.6 + 1.8 * (x * 936 / EDGE_X) * 0.9, 10.9 + 1.8 * (x * 936 / EDGE_X) * 0.9) : 0;
+    $('a' + i).style.opacity = lerp(1, 0.12, passed).toFixed(3);
+    arrive($('b' + i), p(t, 12.9 + i * 0.05, 13.5 + i * 0.05), 30);
+  });
+  arrive($('lane2'), p(t, 12.7, 13.3), 20);
+  $('rail2').style.opacity = p(t, 12.7, 13.3);
+  arrive($('w-cap'), p(t, 13.6, 14.3), 24);
+
+  // The end card: the stamp lands.
+  arrive($('e1'), p(t, 16.2, 17.0), 50);
+  arrive($('e2'), p(t, 16.35, 17.15), 50);
+  arrive($('e-p'), p(t, 17.0, 17.7), 30);
+  arrive($('e-url'), p(t, 17.5, 18.2), 20);
+  const slam = p(t, 18.0, 18.5, BACK);
+  $('stamp').style.opacity = p(t, 18.0, 18.2);
+  $('stamp').style.transform = 'rotate(-5deg) scale(' + lerp(1.7, 1, slam).toFixed(4) + ')';
+  $('foot').style.opacity = p(t, 18.6, 19.2);
+}
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((img) => img.decode().catch(() => null)));
+  buildOdometers();
+  seek(0);
+  return window.COMPOSITION;
+})();
+window.seek = seek;
+</script>
+</body>
+</html>
