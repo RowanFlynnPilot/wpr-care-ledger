@@ -228,9 +228,12 @@ March 4, 2025, N 196 — wrongly marked until an independent review,
 2026-12-11, which also caught "x3" being read as "third time"). The
 state's typo "The is a repeat" marks too. 166 of 791 citations
 (0018759's summary says two of 21 were repeats; two are marked). Known
-gap: `narrative()` labels two sections with a neighbouring citation's
-marker (0017158 2024-07-01, 0020912 2026-09-28); no repeat sentence
-falls in either. The widget and
+That review also found `narrative()` filing one citation's findings
+under another's label where a quoted rule cross-references a rule the
+report also cites ("As required under s. DHS 83.42(1)(o)" inside
+83.37(2)(d)'s text); a heading is now the code followed by its title,
+else a code that doesn't run on into a longer one (three reports
+changed, 2026-12-12; no published figure moved). The widget and
 facility pages print "Repeat deficiency: Toxic substances (third time)"
 under a record's citations (`repeatSummary()`), the record summary
 counts them, the surveys CSV has `repeat_deficiencies`, and the
@@ -241,6 +244,22 @@ identified" = 0), never the earlier report a follow-up visit recounts
 first ("The deficiency identified in statement of deficiency (SOD) …
 was corrected"), and None when no count is stated; corrected 2026-11-06,
 which filled 110 counts and fixed one (0018759: 1 → 21).
+**The 2026 form.** From about August 2026 the state prints statements
+in a new layout ("AND PLAN OF CORRECTIONS"): each citation is its title
+alone on a line, its rule code alone on the next, the quoted rule, then
+"This LICENSURE REQUIREMENT is NOT MET as evidenced by:", with tags
+("M0260") in a margin list and the form's header and footer as loose
+lines. The old reader found no citations in it — a warning each Monday
+that nobody had to act on until two reports (0012520, Aug. 20, 2026;
+0015955, Sept. 22, 2026) showed inspections with no cited rules.
+`new_layout()` reads it: for each lead-in, the first code-only line since
+the last one (a quoted rule's own sub-rules follow it), titled by the
+line above, tagged in order from the margin lists ("M0260" → "M 260");
+form lines are dropped by pattern, by the form's own phrases (a scanned
+copy runs the header's boxes together) and by repetition across pages;
+its narrative cuts each quoted rule the same way. A count of citations
+that differs from the stated deficiencies warns. Expect most new reports
+in this form: read the Monday warnings.
 Kind is detected from document *structure* — the state has served
 letters and SODs in swapped grid columns (see license 0019331). A page
 one with both or neither structure is recorded `"kind": "unclassified"`,

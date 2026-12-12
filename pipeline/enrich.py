@@ -108,6 +108,10 @@ CATEGORY_WORDS = [
     (r"\bfire\b|smoke|evacuat|\bexits?\b|egress|sprinkler", "Fire safety and evacuation"),
     (r"abuse|neglect|misappropriat", "Abuse, neglect and incident reporting"),
     (r"background check|criminal record", "Staff training and background checks"),
+    # 83.14(2)(j), "Not permit a condition of substantial risk" to residents'
+    # health, safety or welfare: a licensee duty by section (83.14 is
+    # otherwise administration), a resident's safe environment by subject.
+    (r"substantial risk", "Resident rights"),
 ]
 CATEGORY_SECTIONS = {
     "Medications": ["83.37"],
@@ -327,6 +331,89 @@ def parse_sod(text):
             "citations": citations}, warn
 
 
+# ---- The 2026 form. From about August 2026 the state prints statements of
+# deficiency in a new layout ("AND PLAN OF CORRECTIONS"; first seen on
+# 0012520, Aug. 20, 2026, and 0015955, Sept. 22, 2026). Each citation is
+#     ACCESS TO HOME AND WITHIN THE HOME        <- its title, alone
+#     88.05(2)                                  <- its rule code, alone
+#     …the rule, quoted…
+#     This LICENSURE REQUIREMENT is NOT MET as evidenced by:
+#     …the findings…
+# with tags ("M0260") in a margin list rather than on the citation's line,
+# and the form's header and footer as loose lines around each page's text.
+NEW_LEAD = re.compile(r"This\s+LICENSURE\s+REQUIREMENT\s+is\s+NOT\s+MET\s+as\s+evidenced\s+by:?", re.I)
+NEW_TAG_LINE = re.compile(r"^(?:[A-Z]\d{4}\s*)+(?:Continued from page \d+)?$")
+NEW_FORM_LINE = re.compile(
+    r"^(?:PRINTED:.*|FORM APPROVED|Wisconsin Department of Health Services|STATEMENT OF DEFICIENCIES"
+    r"|AND PLAN OF CORRECTIONS?|\(X1\) PROVIDER/SUPPLIER/CLIA|IDENTIFICATION NUMBER:|\d{6,8}"
+    r"|\(X2\) MULTIPLE CONSTRUCTION|A\. ?BUILDING|B\. ?WING|\(X3\) DATE SURVEY COMPLETED|\d{2}/\d{2}/\d{4}"
+    r"|NAME OF PROVIDER OR SUPPLIER.*|STREET ADDRESS, CITY, STATE, ZIP CODE|\(X4\) ID|ID|PREFIX|TAG"
+    r"|SUMMARY STATEMENT OF DEFICIENCIES|\(EACH DEFICIENCY MUST BE PRECEDED BY FULL"
+    r"|REGULATORY OR LSC IDENTIFYING INFORMATION\)|PROVIDER'S PLAN OF CORRECTION"
+    r"|\(EACH CORRECTIVE ACTION SHOULD BE|CROSS-REFERENCED TO THE|APPROPRIATE DEFICIENCY\)|\(X[5S]\)"
+    r"|COMPLETION|DATE|Office of Primary Care.*|LABORATORY DIRECTOR'S.*|.*, Wisconsin, \d{5}|STATE FORM.*"
+    r"|Event ID:.*|Facility ID:.*|Continued from page \d+)$", re.I)
+# A scanned copy runs the header's boxes together on one line ("(Xl)
+# PROVIDER/SUPPLIER/CUA (X2) MULTIPLE CONSTRUCTION …"): any line carrying
+# one of the form's own phrases, in its capitals, is the form's.
+NEW_FORM_WORDS = (
+    "PROVIDER/SUPPLIER", "MULTIPLE CONSTRUCTION", "DATE SURVEY COMPLETED", "IDENTIFICATION NUMBER",
+    "STATEMENT OF DEFICIENCIES", "PLAN OF CORRECTION", "EACH CORRECTIVE ACTION", "EACH DEFICIENCY MUST BE",
+    "CROSS-REFERENCED TO THE", "REGULATORY OR LSC IDENTIFYING", "APPROPRIATE DEFICIENCY",
+    "NAME OF PROVIDER OR SUPPLIER", "STREET ADDRESS, CITY", "If continuation sheet", "LABORATORY DIRECTOR",
+)
+NEW_CODE_LINE = re.compile(r"(?m)^[ \t]*(\d{2}\.\d{2,3}\(\S*?)[ \t]*$")
+
+
+def new_layout(pages):
+    """(citations, narrative) for a statement in the 2026 form.
+
+    Citations: for each "is NOT MET as evidenced by" lead-in, the first
+    rule code alone on a line since the last one (a quoted rule's own
+    sub-rules follow it, so the first is the heading), titled by the line
+    above it, tagged in order from the margin's tag lists. The narrative is
+    the text without the form's lines, each quoted rule cut to "code
+    title:" as in narrative()."""
+    # Form lines by pattern or phrase; and a line on most pages is the
+    # header's too (the provider's name, wherever the page prints it) —
+    # any line in a long report, an ALL-CAPS one in a short report.
+    kept, tags, counts = [], [], {}
+    for page in pages:
+        for line in {l.strip() for l in page.splitlines()}:
+            counts[line] = counts.get(line, 0) + 1
+    for page in pages:
+        for raw in page.splitlines():
+            line = raw.strip()
+            if NEW_TAG_LINE.match(line):
+                for tag in re.findall(r"[A-Z]\d{4}", line):
+                    if not tag.endswith("0000") and tag not in tags:
+                        tags.append(tag)
+            elif (line and not NEW_FORM_LINE.match(line)
+                  and not any(w in line for w in NEW_FORM_WORDS)
+                  and not (counts[line] > len(pages) / 2
+                           and (len(pages) > 5 or (len(pages) > 2 and line.isupper())))):
+                kept.append(line)
+    text = "\n".join(kept)
+
+    citations, out, pos = [], [], 0
+    for lead in NEW_LEAD.finditer(text):
+        code = NEW_CODE_LINE.search(text, pos, lead.start())
+        if not code or len(citations) >= len(tags):
+            continue
+        before = text[pos:code.start()].rstrip()
+        title_at = pos + before.rfind("\n") + 1  # where the title's line starts
+        title = text[title_at:pos + len(before)].strip()
+        tag = tags[len(citations)]
+        citations.append({
+            "tag": f"{tag[0]} {str(int(tag[1:])).zfill(3)}",  # M0260 -> M 260, as the old form's tags
+            "code": code.group(1),
+            "title": sentence_case(title) if title.isupper() else title,
+        })
+        out += [text[pos:title_at], f"{code.group(1)} {citations[-1]['title']}: "]
+        pos = lead.end()
+    return citations, " ".join(("".join(out) + text[pos:]).split())
+
+
 FORM_HEADER_END = "REGULATORY OR LSC IDENTIFYING INFORMATION)"
 
 
@@ -362,6 +449,16 @@ def narrative(pages, citations):
     out, pos = [], 0
     for lead in RULE_NOT_MET.finditer(text):
         quoted = [*code.finditer(text, max(pos, lead.start() - 3000), lead.start())]
+        # A quoted rule can cite another rule this report also cites ("As
+        # required under s. DHS 83.42(1)(o), …" inside 83.37(2)(d)'s text,
+        # where 83.42(1) is cited too): that is a cross-reference, not a
+        # heading, and it once filed one citation's findings under
+        # another's label. A heading is the code followed by its title;
+        # failing that, a code that doesn't run on into a longer one.
+        heads = [m for m in quoted
+                 if text[m.end():m.end() + 40].lstrip().lower().startswith(titles[m.group()][:10].lower())]
+        whole = [m for m in quoted if not re.match(r"[(\w]", text[m.end():m.end() + 1])]
+        quoted = heads or whole or quoted
         if quoted:
             rule = quoted[-1]
             out += [text[pos:rule.start()], f"{rule.group()} {titles[rule.group()]}: "]
@@ -459,7 +556,13 @@ def main():
                            "page one has both or neither the 2567 form header and the DHS letterhead")
         elif structure == "sod":
             entry, warn = parse_sod(text)
-            narratives[rel] = narrative(pages, entry["citations"])
+            if NEW_LEAD.search(text):  # the 2026 form: its own reader
+                entry["citations"], narratives[rel] = new_layout(pages)
+                stated, found = entry["deficiencies"], len(entry["citations"])
+                warn = (f"{stated} deficiencies stated but {found} citations parsed (2026 form)"
+                        if stated is not None and stated != found else None)
+            else:
+                narratives[rel] = narrative(pages, entry["citations"])
         else:
             entry, warn = parse_enforcement(text)
         if entry["kind"] not in (kind, "unreadable", "unclassified"):

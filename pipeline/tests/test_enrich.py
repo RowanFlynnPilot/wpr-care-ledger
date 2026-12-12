@@ -312,6 +312,41 @@ class StatementsOfDeficiency(unittest.TestCase):
             "01/13/2022 was corrected.")[0]["deficiencies"])
 
 
+class The2026Form(unittest.TestCase):
+    """The state's new statement layout (first seen Aug. 2026): title, then
+    the rule code alone on a line, tags in a margin list. Excerpted from
+    0012520's Aug. 20, 2026 report, page breaks and all."""
+    HEADER = ("PRINTED: 11/11/2026\nFORM APPROVED\nWisconsin Department of Health Services\n"
+              "STATEMENT OF DEFICIENCIES \nAND PLAN OF CORRECTIONS\n(X1) PROVIDER/SUPPLIER/CLIA \n"
+              "IDENTIFICATION NUMBER:\n0012520\n(X3) DATE SURVEY COMPLETED\n08/20/2026\n(X4) ID \nPREFIX \nTAG\n"
+              "SUMMARY STATEMENT OF DEFICIENCIES \n(X5) \nCOMPLETION \nDATE\n")
+    FOOTER = ("M0260\nRIVER CITY ESTATES IV 541 GARFIELD STREET , WISCONSIN RAPIDS, Wisconsin, 54495\n"
+              "STATE FORM Event ID: 0RGP11 Facility ID: AFH4098 If continuation sheet Page 1 of 2")
+    PAGES = [
+        HEADER + "M0000 \nM0000 M0000\nM0260 \nM0260\nINITIAL COMMENTS \nTwo deficiencies identified. \nCensus: 3 \n"
+        "ACCESS TO HOME AND WITHIN THE HOME \n88.05(2) \nRESIDENT ACCESS TO THE HOME. An adult family home shall \n"
+        "be physically accessible. Staff shall prevent choking.\nThis LICENSURE REQUIREMENT is NOT MET as\n" + FOOTER,
+        HEADER + "M0260 \nM0260 M0260\nM0262 \nM0262\nContinued from page 1 \nevidenced by: \n"
+        "Based on observation, the home was not accessible. \nDIFFICULTY WALKING \n88.05(2)(a) \n"
+        "If a resident is not able to walk: \n1. The exits shall be ramped.\n"
+        "This LICENSURE REQUIREMENT is NOT MET as \nevidenced by: \nBased on observation, exits were not ramped.\n" + FOOTER,
+    ]
+
+    def test_citations_take_their_title_code_and_margin_tag(self):
+        cites, _ = enrich.new_layout(self.PAGES)
+        self.assertEqual(cites, [
+            {"tag": "M 260", "code": "88.05(2)", "title": "Access to home and within the home"},
+            {"tag": "M 262", "code": "88.05(2)(a)", "title": "Difficulty walking"},
+        ])
+
+    def test_the_narrative_drops_the_form_and_the_quoted_rules(self):
+        _, text = enrich.new_layout(self.PAGES)
+        self.assertEqual(text, "INITIAL COMMENTS Two deficiencies identified. Census: 3 "
+                               "88.05(2) Access to home and within the home: Based on observation, the home was "
+                               "not accessible. 88.05(2)(a) Difficulty walking: Based on observation, exits were "
+                               "not ramped.")
+
+
 class Narratives(unittest.TestCase):
     """The findings text behind the widget's report search."""
     HEADER = ("A. BUILDING: ____\nSTATEMENT OF DEFICIENCIES\nAND PLAN OF CORRECTION\n"
@@ -340,6 +375,18 @@ class Narratives(unittest.TestCase):
         self.assertIn("83.55(6)(b) Bath and toilet areas: water temperature: Based on interview", text)
         self.assertNotIn("choking", text)
         self.assertNotIn("This Rule", text)
+
+    # A quoted rule that cites another rule this report also cites is a
+    # cross-reference, not that citation's heading (0017158, July 1, 2024).
+    def test_a_cross_reference_in_a_quoted_rule_is_not_a_heading(self):
+        page = (self.HEADER + "N 415 83.37(2)(d) Documentation of medication administration.\n"
+                "As required under s. DHS 83.42(1)(o), the person shall document it.\n"
+                "This Rule  is not met as evidenced by:\nBased on record review, doses were not documented.\n" + self.FOOTER)
+        cites = [{"code": "83.37(2)(d)", "title": "Documentation of medication administration."},
+                 {"code": "83.42(1)", "title": "Resident record maintained."}]
+        text = enrich.narrative([page], cites)
+        self.assertIn("83.37(2)(d) Documentation of medication administration.: Based on record review", text)
+        self.assertNotIn("Resident record maintained", text)
 
     def test_without_citations_nothing_is_cut(self):
         self.assertIn("choking", enrich.narrative(self.PAGES, []))

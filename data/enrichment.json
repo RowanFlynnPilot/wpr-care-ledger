@@ -2022,7 +2022,20 @@
   },
   "archive/0012520/2026-08-20_survey-complaint_sod.pdf": {
     "census": 3,
-    "citations": [],
+    "citations": [
+      {
+        "category": "Building, cleanliness and food",
+        "code": "88.05(2)",
+        "tag": "M 260",
+        "title": "Access to home and within the home"
+      },
+      {
+        "category": "Building, cleanliness and food",
+        "code": "88.05(2)(a)",
+        "tag": "M 262",
+        "title": "Difficulty walking"
+      }
+    ],
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
     "deficiencies": 2,
@@ -5140,7 +5153,14 @@
   },
   "archive/0015955/2026-09-22_complaint-self-report_sod.pdf": {
     "census": 40,
-    "citations": [],
+    "citations": [
+      {
+        "category": "Resident rights",
+        "code": "83.14(2)(j)",
+        "tag": "N 205",
+        "title": "Not permit a condition of substantial risk."
+      }
+    ],
     "complaints_substantiated": 2,
     "complaints_unsubstantiated": 0,
     "deficiencies": 1,
@@ -11405,7 +11425,7 @@
     "census": 13,
     "citations": [
       {
-        "category": "Records and administration",
+        "category": "Resident rights",
         "code": "83.14(2)(j)",
         "tag": "N 205",
         "title": "Not permit a condition of substantial risk."
