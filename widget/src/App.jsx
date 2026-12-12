@@ -21,6 +21,7 @@ import {
   isoMinusDays,
   windowStartOf,
   citeSummary,
+  historyStrip,
   repeatSummary,
   addressCase,
   andList,
@@ -961,6 +962,15 @@ export default function App() {
           onOpen={crossLink}
           onPickCounty={setCounty}
         />
+      )}
+
+      {view === "list" && list.length > 0 && (
+        <p className="history-key" aria-hidden="true">
+          <span>{windowStartOf(Object.values(db.countyStart).sort()[0]).slice(0, 4)} to today:</span>
+          <span><svg viewBox="0 0 14 14"><circle className="hs-dot" cx="7" cy="7" r="3" /></svg> inspection</span>
+          <span><svg viewBox="0 0 14 14"><circle className="hs-dot is-enf" cx="7" cy="7" r="4" /></svg> led to an enforcement action</span>
+          <span><svg viewBox="0 0 14 14"><circle className="hs-dot is-held" cx="7" cy="7" r="3" /></svg> no longer listed by the state</span>
+        </p>
       )}
 
       <ol className="rows">
@@ -2302,6 +2312,33 @@ function FacilityEmbed({ db, license, stale }) {
 
 /* ------------------------------------------------------------ facility row */
 
+/* Each row's inspections as dots on one shared time scale (see
+   historyStrip in ledger.js): gray an inspection, red one that led to an
+   enforcement action, hollow one the state no longer lists. Decorative —
+   the row's text and chips already say it — so hidden from screen readers;
+   the legend above the list explains it. */
+function HistoryStrip({ f, db }) {
+  const h = useMemo(() => historyStrip(f, db), [f, db]);
+  const W = 240, x = (k) => 5 + k * (W - 10);
+  return (
+    <svg className="history-strip" viewBox={`0 0 ${W} 14`} aria-hidden="true" focusable="false">
+      {h.years.map((k) => (
+        <line key={k} className="hs-year" x1={x(k)} y1="2" x2={x(k)} y2="12" />
+      ))}
+      <line className="hs-rail" x1={x(h.from)} y1="7" x2={x(h.to)} y2="7" />
+      {h.dots.map((d, i) => (
+        <circle
+          key={i}
+          className={`hs-dot${d.enforcement ? " is-enf" : ""}${d.held ? " is-held" : ""}`}
+          cx={x(d.x)}
+          cy="7"
+          r={d.enforcement ? 4 : 3}
+        />
+      ))}
+    </svg>
+  );
+}
+
 const COMPARE_MAX = 3;
 
 /* Two or three facilities side by side, for a family choosing between
@@ -2458,6 +2495,7 @@ function FacilityRow({ f, db, query, open, single, onToggle, onCrossLink, onOper
               </>
             )}
           </span>
+          {!single && f.surveys.length > 0 && <HistoryStrip f={f} db={db} />}
         </span>
         <span className="row-chips">
           {f.enforcementCount > 0 && (

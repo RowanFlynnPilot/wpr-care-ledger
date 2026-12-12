@@ -1404,6 +1404,77 @@ mark {
   min-width: 0;
 }
 
+/* ---------------------------------------------------------- history strip */
+
+.history-strip {
+  display: block;
+  width: min(240px, 100%);
+  height: 14px;
+  margin-top: 6px;
+}
+
+.hs-rail {
+  stroke: #b9b9b9;
+  stroke-width: 1.5;
+}
+
+.hs-year {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.hs-dot {
+  fill: #6c6c6c;
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+
+.hs-dot.is-enf {
+  fill: var(--red);
+}
+
+/* Held in the ledger: hollow, in the ledger's sepia (red-rimmed when it
+   led to an enforcement action). */
+.hs-dot.is-held {
+  fill: var(--paper);
+  stroke: var(--sepia);
+  stroke-width: 1.5;
+}
+
+.hs-dot.is-held.is-enf {
+  stroke: var(--red);
+}
+
+.history-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin: 6px 0 2px;
+}
+
+.history-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap; /* a dot stays with its label when the key wraps */
+  margin-right: 8px;
+}
+
+.history-key svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media print {
+  .history-key {
+    display: none;
+  }
+}
+
 /* --------------------------------------------------------------- glossary */
 
 .glossary {

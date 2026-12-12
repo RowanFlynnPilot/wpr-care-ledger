@@ -22,6 +22,10 @@ test("search finds a facility and opens its record", async ({ page }) => {
   await page.goto("./");
   await page.getByLabel("Search facilities").fill("waterford at colby");
   const head = page.locator(`#head-${WATERFORD}`);
+  // Its history strip: one dot per inspection, red for enforcement actions.
+  const strip = head.locator(".history-strip");
+  expect(await strip.locator(".hs-dot").count()).toBeGreaterThan(6);
+  expect(await strip.locator(".hs-dot.is-enf").count()).toBeGreaterThan(2);
   await head.click();
   await expect(head).toHaveAttribute("aria-expanded", "true");
   const panel = page.locator(`#panel-${WATERFORD}`);

@@ -788,6 +788,16 @@ Pagefind silently kept one — and the build fails if the index's page
 count differs from the reports sent. The dek and the methodology page say a
 match means the words appear, not that it happened there. Not
 available in `npm run dev` (the index is built after the bundle).
+Each row carries a history strip under its meta line (`HistoryStrip`;
+`historyStrip()` in ledger.js): its inspections as dots on one time
+scale shared by every row — the oldest archive's start to the latest
+update — gray for an inspection, red and larger for one that led to an
+enforcement action, hollow sepia for one the state no longer lists, on a
+rail that runs from the county's archive start or the facility's own
+license to today or its closing, with faint year ticks. Decorative
+(`aria-hidden`; the row's text and chips say the same), explained by a
+one-line legend above the list, absent for a facility with no
+inspections and in the single embed.
 Compare: each open record's link row has "Compare" (pressed: "Remove
 from comparison"); up to three (`COMPARE_MAX`) show side by side in
 `CompareTable` above the list — type, location, beds, status, licensed,

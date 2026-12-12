@@ -233,6 +233,30 @@ export function citeSummary(citations) {
   return titles.slice(0, 3).join(" · ") + (titles.length > 3 ? ` · +${titles.length - 3} more` : "");
 }
 
+/* A facility's history as a strip: where each inspection falls between
+   the start of the ledger's oldest archive and its latest update (the same
+   scale on every row, so strips compare), which led to an enforcement
+   action, which the state no longer lists, and the stretch the record
+   covers — from its county's archive start or its own license, to today
+   or its closing. Positions are 0-1. */
+export function historyStrip(f, db) {
+  const start = isoUTC(Object.values(db.countyStart).map(windowStartOf).sort()[0]);
+  const end = isoUTC(db.lastUpdated);
+  const at = (iso) => Math.min(1, Math.max(0, (isoUTC(iso) - start) / (end - start)));
+  const from = [windowStartOf(db.countyStart[f.county]), licensedOn(f)].sort().at(-1);
+  const years = [];
+  for (let y = new Date(start).getUTCFullYear() + 1; isoUTC(`${y}-01-01`) < end; y++) years.push(at(`${y}-01-01`));
+  return {
+    from: at(from),
+    to: f.date_closed ? at(f.date_closed) : 1,
+    years,
+    // Oldest first, enforcement last, so a red dot is never hidden.
+    dots: [...f.surveys]
+      .sort((a, b) => Number(a.hasEnforcement) - Number(b.hasEnforcement) || a.exit_date.localeCompare(b.exit_date))
+      .map((s) => ({ x: at(s.exit_date), enforcement: s.hasEnforcement, held: s.expired_from_state })),
+  };
+}
+
 /* The citations an inspector called a repeat, in the report's own terms
    (enrich.py mark_repeats): "Toxic substances · Water temperature (third
    time)". Empty when the report marks none. */
