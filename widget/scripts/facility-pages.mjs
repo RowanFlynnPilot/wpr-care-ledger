@@ -622,6 +622,11 @@ function explainerPage() {
   const substantiated = surveys.reduce((n, s) => n + (s.enr.substantiated || 0), 0);
   const held = surveys.filter((s) => s.expired_from_state);
   const listed = surveys.length - held.length;
+  // Once the facility itself has left the search (expected about two years
+  // after closing), the story's last step has happened: say so, and count
+  // as "behind the three-year line" only what aged off before that.
+  const gone = f.on_state_roster === false;
+  const aged = held.filter((s) => !gone || !s.expired_on || s.expired_on < f.unlisted_on);
   const windowStart = windowStartOf(db.lastUpdated);
   const [cy, cm, cd] = f.date_closed.split("-").map(Number);
   const twoYears = `${cy + 2}-${String(cm).padStart(2, "0")}-${String(cd).padStart(2, "0")}`;
@@ -637,7 +642,7 @@ function explainerPage() {
   const LANE = { state: 62, ledger: 122, next: 182 };
   const dots = (lane, cls) =>
     surveys
-      .map((s) => `<circle class="dot ${cls}${s.hasEnforcement ? " enf" : ""}${s.expired_from_state ? " aged" : ""}" cx="${x(s.exit_date)}" cy="${LANE[lane]}" r="${s.hasEnforcement ? 6 : 4.5}"/>`)
+      .map((s) => `<circle class="dot ${cls}${s.hasEnforcement ? " enf" : ""}${aged.includes(s) ? " aged" : ""}" cx="${x(s.exit_date)}" cy="${LANE[lane]}" r="${s.hasEnforcement ? 6 : 4.5}"/>`)
       .join("");
   const svg = `<svg id="story-svg" class="at1" viewBox="0 0 ${W} 236" role="img" aria-label="A timeline of ${esc(name)}'s ${surveys.length} inspections, ${actions.length} of them with enforcement actions, shown twice: as the state's search lists them and as the Care Ledger keeps them. The steps below describe it.">
 <g class="axis">${years.map((y) => `<line x1="${x(`${y}-01-01`)}" y1="34" x2="${x(`${y}-01-01`)}" y2="206"/><text x="${(+x(`${y}-01-01`) + 3).toFixed(1)}" y="222">${y}</text>`).join("")}</g>
@@ -665,11 +670,13 @@ ${next.surveys.map((s) => `<circle class="dot${s.hasEnforcement ? " enf" : ""}" 
     [`The license closes. A new one opens.`,
       `On ${fmtDate(f.date_closed)}, the license held by ${smartTitle(f.corporate_name)} closed. ${licensedOn(next) === f.date_closed ? "The same day" : `On ${fmtDate(licensedOn(next))}`}, the state licensed ${smartTitle(next.corporate_name)} at the same address${next.capacity === f.capacity ? `, for the same ${f.capacity} apartments` : ""}, as ${smartTitle(next.name)}. The new license has ${next.enforcementCount ? plural(next.enforcementCount, "enforcement action", "enforcement actions") : "no enforcement actions"} on record so far. The old license's history stays with the old license.`],
     [`The state shows three years. Then it stops.`,
-      `The state's search lists only the past three years of inspections, and the line moves forward every day. ${held.length ? `${apNum(held.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${held.length === 1 ? "has" : "have"} already passed behind it${held.some((s) => s.hasEnforcement) ? `, ${held.filter((s) => s.hasEnforcement).length === held.length ? (held.length === 1 ? "one that led to an enforcement action" : held.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(held.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${held.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
+      `The state's search lists only the past three years of inspections, and the line moves forward every day. ${aged.length ? `${apNum(aged.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${aged.length === 1 ? "has" : "have"} already passed behind it${aged.some((s) => s.hasEnforcement) ? `, ${aged.filter((s) => s.hasEnforcement).length === aged.length ? (aged.length === 1 ? "one that led to an enforcement action" : aged.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(aged.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${aged.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
     [`The ledger keeps what the search drops`,
       `The Care Ledger reads the state's search every Monday and keeps every record it has ever seen. All ${apNum(surveys.length)} of ${name}'s inspections are here, with every report and enforcement letter, marked "held in the ledger" once the state stops listing them.`],
-    [`And a closed facility can vanish whole`,
-      `${left.length ? `Closed facilities do not stay in the state's search indefinitely. The ${apNum(left.length)} the ledger has watched leave each dropped out about two years after closing, however recent its records.` : "Closed facilities may not stay in the state's search indefinitely."} If ${name} follows, the ${apNum(listed)} ${listed === 1 ? "inspection" : "inspections"} the state still lists will leave its search around ${fmtDate(twoYears)}. That is the ledger's observation, not a rule the state has confirmed. Either way, the record stays here.`],
+    [gone ? `Then the facility itself vanished` : `And a closed facility can vanish whole`,
+      gone
+        ? `Closed facilities do not stay in the state's search indefinitely. ${name} left it too: the state last listed it ${fmtDate(f.last_seen)}, about two years after its license closed, and the ${apNum(surveys.length - aged.length)} ${surveys.length - aged.length === 1 ? "inspection" : "inspections"} still listed went with it${left.length > 1 ? `. It is one of ${apNum(left.length)} closed facilities the ledger has watched leave that way` : ""}. Nothing about ${name}'s record can be found in the state's search now. All of it is here.`
+        : `${left.length ? `Closed facilities do not stay in the state's search indefinitely. The ${apNum(left.length)} the ledger has watched leave each dropped out about two years after closing, however recent its records.` : "Closed facilities may not stay in the state's search indefinitely."} If ${name} follows, the ${apNum(listed)} ${listed === 1 ? "inspection" : "inspections"} the state still lists will leave its search around ${fmtDate(twoYears)}. That is the ledger's observation, not a rule the state has confirmed. Either way, the record stays here.`],
   ];
 
   const head = `<style>
