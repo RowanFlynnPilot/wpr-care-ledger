@@ -460,20 +460,22 @@ export default function App() {
   useEffect(() => {
     if (category) track("filter_category", { category });
   }, [category]);
+  // A comparison is counted when it grows, not when a facility leaves it.
+  const compared = useRef(0);
   useEffect(() => {
-    if (compare.length > 1) track("compare", { facilities: compare.length });
+    if (compare.length > 1 && compare.length > compared.current) track("compare", { facilities: compare.length });
+    compared.current = compare.length;
   }, [compare]);
+  // A search is what a reader types into a box: counted there, once per
+  // visit, so a story link, a cross-link or a record link (each fills the
+  // box) is never counted as one.
   const searched = useRef({});
-  useEffect(() => {
-    for (const [name, text] of [["search", query], ["report_search", reportText]]) {
-      // A link that opens a record fills the search box with its license:
-      // that is no search by the reader.
-      if (text.trim().length > 2 && text !== open && !searched.current[name]) {
-        searched.current[name] = true;
-        track(name);
-      }
+  const typed = (name, text) => {
+    if (text.trim().length > 2 && !searched.current[name]) {
+      searched.current[name] = true;
+      track(name);
     }
-  }, [query, reportText, open]);
+  };
 
   // Keep the standalone URL shareable: the open record, else the county,
   // category and search in view.
@@ -820,7 +822,10 @@ export default function App() {
           enterKeyHint="search"
           autoComplete="off"
           spellCheck={false}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            typed("search", e.target.value);
+          }}
         />
         <select value={county} aria-label="County" onChange={(e) => setCounty(e.target.value)}>
           <option value="ALL">All counties</option>
@@ -982,7 +987,10 @@ export default function App() {
           facilities={list}
           total={db.facilities.length}
           term={reportText}
-          onTerm={setReportText}
+          onTerm={(text) => {
+            setReportText(text);
+            typed("report_search", text);
+          }}
           onOpen={crossLink}
         />
       )}

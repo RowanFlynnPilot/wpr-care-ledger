@@ -638,7 +638,9 @@ function explainerPage() {
   // as "behind the three-year line" only what aged off before that.
   const gone = f.on_state_roster === false;
   const aged = held.filter((s) => !gone || !s.expired_on || s.expired_on < f.unlisted_on);
-  const windowStart = windowStartOf(db.lastUpdated);
+  // …and the three-year line stays where it stood that day: moving on, it
+  // would shade inspections the story never saw age off.
+  const windowStart = windowStartOf((gone && f.unlisted_on) || db.lastUpdated);
   const [cy, cm, cd] = f.date_closed.split("-").map(Number);
   const twoYears = `${cy + 2}-${String(cm).padStart(2, "0")}-${String(cd).padStart(2, "0")}`;
   const left = db.facilities.filter((o) => unlistedNote(o));
@@ -659,7 +661,7 @@ function explainerPage() {
 <g class="axis">${years.map((y) => `<line x1="${x(`${y}-01-01`)}" y1="34" x2="${x(`${y}-01-01`)}" y2="206"/><text x="${(+x(`${y}-01-01`) + 3).toFixed(1)}" y="222">${y}</text>`).join("")}</g>
 <rect class="g-window" x="${X0}" y="40" width="${(x(windowStart) - X0).toFixed(1)}" height="44"/>
 <line class="g-window" x1="${x(windowStart)}" y1="36" x2="${x(windowStart)}" y2="88"/>
-<text class="g-window lab" x="${(+x(windowStart) + 4).toFixed(1)}" y="46">three years ago ▸</text>
+<text class="g-window lab" x="${(+x(windowStart) + 4).toFixed(1)}" y="46">${gone ? "the three-year line" : "three years ago"} ▸</text>
 <text class="lane" x="${X0}" y="32">THE STATE'S SEARCH</text>
 <line class="rail" x1="${X0}" y1="${LANE.state}" x2="${X1}" y2="${LANE.state}"/>
 ${dots("state", "st")}
@@ -681,7 +683,7 @@ ${next.surveys.map((s) => `<circle class="dot${s.hasEnforcement ? " enf" : ""}" 
     [`The license closes. A new one opens.`,
       `On ${fmtDate(f.date_closed)}, the license held by ${smartTitle(f.corporate_name)} closed. ${licensedOn(next) === f.date_closed ? "The same day" : `On ${fmtDate(licensedOn(next))}`}, the state licensed ${smartTitle(next.corporate_name)} at the same address${next.capacity === f.capacity ? `, for the same ${f.capacity} apartments` : ""}, as ${smartTitle(next.name)}. The new license has ${next.enforcementCount ? plural(next.enforcementCount, "enforcement action", "enforcement actions") : "no enforcement actions"} on record so far${next.closed ? `, and has since closed too${next.date_closed ? ` (${fmtDate(next.date_closed)})` : ""}` : ""}. The old license's history stays with the old license.`],
     [`The state shows three years. Then it stops.`,
-      `The state's search lists only the past three years of inspections, and the line moves forward every day. ${aged.length ? `${apNum(aged.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${aged.length === 1 ? "has" : "have"} already passed behind it${aged.some((s) => s.hasEnforcement) ? `, ${aged.filter((s) => s.hasEnforcement).length === aged.length ? (aged.length === 1 ? "one that led to an enforcement action" : aged.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(aged.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${aged.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
+      `The state's search lists only the past three years of inspections, and the line moves forward every day. ${aged.length ? `${apNum(aged.length).replace(/^./, (c) => c.toUpperCase())} of ${name}'s inspections ${gone ? "had" : aged.length === 1 ? "has" : "have"} already passed behind it${gone ? " when the facility left the search" : ""}${aged.some((s) => s.hasEnforcement) ? `, ${aged.filter((s) => s.hasEnforcement).length === aged.length ? (aged.length === 1 ? "one that led to an enforcement action" : aged.length === 2 ? "both of which led to enforcement actions" : "all of which led to enforcement actions") : `${apNum(aged.filter((s) => s.hasEnforcement).length)} of which led to enforcement actions`}` : ""}. A family searching today will not find ${aged.length === 1 ? "it" : "them"}.` : "None of its inspections has passed behind it yet."} The documents still exist on the state's server, but nothing in the search points to them.`],
     [`The ledger keeps what the search drops`,
       `The Care Ledger reads the state's search every Monday and keeps every record it has ever seen. All ${apNum(surveys.length)} of ${name}'s inspections are here, with every report and enforcement letter, marked "held in the ledger" once the state stops listing them.`],
     [gone ? `Then the facility itself vanished` : `And a closed facility can vanish whole`,
@@ -990,23 +992,34 @@ function facilityFeed(f) {
   const name = smartTitle(f.name);
   const page = `${SITE}facility/${slug(f)}/`;
   const tag = (s, part) => `tag:rowanflynnpilot.github.io,2026:care-ledger/${s.id.replaceAll("|", "/")}${part ? `/${part}` : ""}`;
-  const fineOf = (s) => (s.enr.fine ? `$${fmtNum(s.enr.fine)} forfeiture${s.enr.sanctions.includes("Accruing forfeiture") ? " (accruing)" : ""}` : "");
+  const fineOf = (s, fine = s.enr.fine) => (fine ? `$${fmtNum(fine)} forfeiture${s.enr.sanctions.includes("Accruing forfeiture") ? " (accruing)" : ""}` : "");
+  // An entry says what the ledger saw that day. A record's figures come
+  // from its documents' latest versions, so the first entry of a record
+  // the state later rewrote gives the original forfeiture and links the
+  // originals (the newer entry says what changed), and what a report found
+  // is told with the report: on the first entry only if it came that day.
+  const found = (s) => [
+    s.enr.substantiated && (s.enr.substantiated === 1 ? "Complaint substantiated." : `${apNum(s.enr.substantiated).replace(/^./, (c) => c.toUpperCase())} complaints substantiated.`),
+    s.enr.citations.length ? `Cited: ${citeSummary(s.enr.citations)}.` : "",
+    repeatSummary(s.enr.citations) && `Called a repeat by the inspector: ${repeatSummary(s.enr.citations)}.`,
+  ];
   const events = [];
   for (const s of f.surveys) {
     const what = `${surveyLabel(s.survey_type).toLowerCase()} that ended ${fmtDate(s.exit_date)}`;
     const late = (d) => (s.documents_first_seen?.[d.column] || s.first_seen) > s.first_seen;
     const withIt = s.docs.filter((d) => !late(d));
     const letter = withIt.some((d) => d.kind === "enforcement");
+    const firstFine = fineOf(s, s.revision ? s.revision.was.fine : s.enr.fine);
+    const told = (d) => (d.kind === "sod" && !s.revision ? found(s) : []);
     events.push({
       found: s.first_seen,
       order: s.exit_date,
       id: tag(s),
-      title: `${name}: ${surveyLabel(s.survey_type).toLowerCase()}, ended ${fmtDate(s.exit_date)}${letter ? `, with an enforcement action${fineOf(s) ? ` (${fineOf(s)})` : ""}` : ""}`,
+      title: `${name}: ${surveyLabel(s.survey_type).toLowerCase()}, ended ${fmtDate(s.exit_date)}${letter ? `, with an enforcement action${firstFine ? ` (${firstFine})` : ""}` : ""}`,
       summary: [
-        s.enr.substantiated && (s.enr.substantiated === 1 ? "Complaint substantiated." : `${apNum(s.enr.substantiated).replace(/^./, (c) => c.toUpperCase())} complaints substantiated.`),
-        s.enr.citations.length ? `Cited: ${citeSummary(s.enr.citations)}.` : "",
-        repeatSummary(s.enr.citations) && `Called a repeat by the inspector: ${repeatSummary(s.enr.citations)}.`,
-        ...withIt.map((d) => `${DOC_LABELS[d.kind]}: ${SITE}${d.path}`),
+        ...withIt.flatMap(told),
+        ...withIt.map((d) => `${DOC_LABELS[d.kind]}: ${SITE}${d.original || d.path}`),
+        s.revision && withIt.length ? "The state later replaced these documents; a newer entry says what changed." : "",
       ].filter(Boolean).join(" ") || "The state lists this inspection with no documents.",
     });
     for (const d of s.docs.filter(late)) {
@@ -1014,18 +1027,20 @@ function facilityFeed(f) {
         found: s.documents_first_seen[d.column],
         order: s.exit_date,
         id: tag(s, d.column),
-        title: `${name}: ${DOC_LABELS[d.kind].toLowerCase()} posted for the ${what}${d.kind === "enforcement" && fineOf(s) ? ` (${fineOf(s)})` : ""}`,
-        summary: `${DOC_LABELS[d.kind]}: ${SITE}${d.path}`,
+        title: `${name}: ${DOC_LABELS[d.kind].toLowerCase()} posted for the ${what}${d.kind === "enforcement" && firstFine ? ` (${firstFine})` : ""}`,
+        summary: [...told(d), `${DOC_LABELS[d.kind]}: ${SITE}${d.original || d.path}`].filter(Boolean).join(" "),
       });
     }
-    const revised = Object.values(s.revisions || {}).flat().map((r) => r.first_seen).sort().at(-1);
-    if (revised) {
+    // One entry for each day the ledger found a replacement; what changed
+    // (original to current) is told on the latest.
+    const revisedOn = [...new Set(Object.values(s.revisions || {}).flat().map((r) => r.first_seen))].sort();
+    for (const revised of revisedOn) {
       events.push({
         found: revised,
         order: s.exit_date,
         id: tag(s, `revised-${revised}`),
         title: `${name}: the state replaced documents for the ${what}`,
-        summary: `${revisionChanges(s.revision) ? `What changed: ${revisionChanges(s.revision)}. ` : ""}The originals are kept in the ledger.`,
+        summary: `${revised === revisedOn.at(-1) && revisionChanges(s.revision) ? `What changed: ${revisionChanges(s.revision)}. ` : ""}The originals are kept in the ledger.`,
       });
     }
     if (s.expired_from_state && s.expired_on) {

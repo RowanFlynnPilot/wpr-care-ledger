@@ -60,7 +60,7 @@ NOTICE_TYPES = [
 ]
 
 WORD_NUM = {
-    "no": 0, "the": 1, "a": 1, "one": 1, "two": 2, "both": 2, "three": 3,
+    "no": 0, "zero": 0, "the": 1, "a": 1, "one": 1, "two": 2, "both": 2, "three": 3,
     "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
     "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
     "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
@@ -238,8 +238,9 @@ def parse_enforcement(text):
 
 
 DEFICIENCY = r"(?:deficient\s+practices?|defic\w+|violations?|citations?)"  # and the state's typos: "deficiences"
+COUNT_WORD = number_words(WORD_NUM.keys() - {'the', 'no'})
 COUNTED = re.compile(
-    rf"(?:\b(?P<total>a\s+total\s+of)\s+)?\b(?P<n>{number_words(WORD_NUM.keys() - {'the', 'no'})}|\d+)\s*"
+    rf"(?:\b(?P<total>a\s+total\s+of)\s+)?\b(?P<n>{COUNT_WORD}|\d+)\s*"
     rf"(?:\((?P<d>\d+)\)\s*)?(?:(?:identified|total)\s+)?(?:(?P<q>new|repeat|additional)\s+)?{DEFICIENCY}"
     r"(?:\s+of\s+(?:Chapter\s+)?DHS\s+\d+)?\s*(?:(?:was|were|will\s+be)\s+)?"
     r"(?P<v>identifi?ed|found|issued|cited|noted)?(?P<t>\s+in\s+total)?"
@@ -268,11 +269,17 @@ def stated_deficiencies(text):
     deficiencies". A follow-up visit first recounts the earlier report —
     "The deficiency identified in statement of deficiency (SOD) KZEG11 was
     corrected", "Four of 4 previous deficiencies were corrected" — which
-    is no count of this visit's."""
+    is no count of this visit's; nor is any count the sentence goes on to
+    call corrected, or one introduced by "the" or "previous" ("for the 2
+    deficiencies issued on 05/01/2026")."""
     at = re.search(r"initial\s+comments", text, re.I)
     window = text[at.end() if at else 0:]
     rule = re.search(r"This\s+(?:Rule|LICENSURE\s+REQUIREMENT)\s+is\s+not\s+met", window, re.I)
     window = window[:min(rule.start() if rule else 2500, 2500)]
+    # "Two repeat and three new deficiencies": the first count's noun is the second's.
+    window = re.sub(rf"\b((?:{COUNT_WORD}|\d+)\s+(?:new|repeat))\s+and\s+"
+                    rf"(?=(?:{COUNT_WORD}|\d+)\s+(?:new|repeat|additional)\s+{DEFICIENCY})",
+                    r"\1 deficiencies and ", window, flags=re.I)
     parts = {}
     for m in COUNTED.finditer(window):
         lead = window[max(0, m.start() - 14):m.start()].lower()
@@ -281,7 +288,12 @@ def stated_deficiencies(text):
         # deficiency were identified").
         if not (m.group("v") or m.group("total")
                 or re.search(r"(?:result(?:ed|ing)\s+in|there\s+(?:was|were))\s*$", lead)
-                or re.match(r"\s*,?\s*and\s+(?:\w+\s+\(\d+\)|\d+|one|two|three|four|five)\s", window[m.end():], re.I)):
+                or re.match(rf"\s*,?\s*and\s+(?:\w+\s+\(\d+\)|\d+|{COUNT_WORD})\s", window[m.end():], re.I)):
+            continue
+        # An earlier report's count: "The 4 deficiencies identified on
+        # 03/01/2025 were corrected", "the previous 3 deficiencies…".
+        if (re.search(r"\b(?:the|previous|prior)\s+$", lead)
+                or re.match(r"[^.]{0,120}\bcorrected\b", window[m.end():], re.I)):
             continue
         n = int(m.group("d")) if m.group("d") else num(m.group("n"))
         if n is None:
@@ -402,46 +414,74 @@ NEW_FORM_WORDS = (
     "NAME OF PROVIDER OR SUPPLIER", "STREET ADDRESS, CITY", "If continuation sheet", "LABORATORY DIRECTOR",
 )
 NEW_CODE_LINE = re.compile(r"(?m)^[ \t]*(\d{2}\.\d{2,3}\(\S*?)[ \t]*$")
+# The form's mark where no lead-in survives whole: across a page break the
+# margin tags and footer fall between "…NOT MET as" and "evidenced by:".
+NEW_FORM = re.compile(r"LICENSURE\s+REQUIREMENT\s+is\s+NOT\s+MET", re.I)
+# A rule code alone on a line is a heading unless the line above runs on
+# into it: findings wrap too ("…acknowledged the concern under DHS" /
+# "88.05(3)(b)" / "and…").
+RUNS_ON = re.compile(r"(?:\b(?:DHS|Code|chapter|ch|section|under|per|by|with|of|in|to|and|or|see)|\bss?\.|§|,)$", re.I)
 
 
 def new_layout(pages):
-    """(citations, narrative) for a statement in the 2026 form.
+    """(citations, narrative, problem) for a statement in the 2026 form.
 
     Citations: for each "is NOT MET as evidenced by" lead-in, the first
     rule code alone on a line since the last one (a quoted rule's own
-    sub-rules follow it, so the first is the heading), titled by the line
-    above it, tagged in order from the margin's tag lists. The narrative is
-    the text without the form's lines, each quoted rule cut to "code
-    title:" as in narrative()."""
+    sub-rules follow it, so the first is the heading; a code that a
+    sentence of findings wraps onto its own line is not one), titled by the
+    line above it — and the lines above that while the title wraps: a
+    capitals title while they are capitals, a sentence-case one while its
+    top line starts in lowercase — tagged in order from the margin's tag
+    lists. The narrative is the text without the form's lines, each quoted
+    rule cut to "code title:" as in narrative().
+
+    Tags, lead-ins and citations are three counts of the same thing.
+    `problem` says so when they differ, or None: a lead-in a scan garbled
+    ("UCENSURE") would otherwise file the next citation's findings under
+    this one's heading with nothing to show for it."""
     # Form lines by pattern or phrase; and a line on most pages is the
     # header's too (the provider's name, wherever the page prints it) —
     # any line in a long report, an ALL-CAPS one in a short report.
+    # A citation's title is never the form's, however often it repeats (a
+    # short report citing "SERVICES" twice): the line above a code-only
+    # line is kept.
     kept, tags, counts = [], [], {}
     for page in pages:
         for line in {l.strip() for l in page.splitlines()}:
             counts[line] = counts.get(line, 0) + 1
     for page in pages:
-        for raw in page.splitlines():
-            line = raw.strip()
+        lines = [l.strip() for l in page.splitlines()]
+        for i, line in enumerate(lines):
+            titles_a_code = i + 1 < len(lines) and NEW_CODE_LINE.fullmatch(lines[i + 1])
             if NEW_TAG_LINE.match(line):
                 for tag in re.findall(r"[A-Z]\d{4}", line):
                     if not tag.endswith("0000") and tag not in tags:
                         tags.append(tag)
             elif (line and not NEW_FORM_LINE.match(line)
                   and not any(w in line for w in NEW_FORM_WORDS)
-                  and not (counts[line] > len(pages) / 2
-                           and (len(pages) > 5 or (len(pages) > 2 and line.isupper())))):
+                  and (titles_a_code
+                       or not (counts[line] > len(pages) / 2
+                               and (len(pages) > 5 or (len(pages) > 2 and line.isupper()))))):
                 kept.append(line)
     text = "\n".join(kept)
 
-    citations, out, pos = [], [], 0
+    citations, out, pos, leads = [], [], 0, 0
     for lead in NEW_LEAD.finditer(text):
-        code = NEW_CODE_LINE.search(text, pos, lead.start())
+        leads += 1
+        code = next((m for m in NEW_CODE_LINE.finditer(text, pos, lead.start())
+                     if not RUNS_ON.search(text[pos:m.start()].rstrip())), None)
         if not code or len(citations) >= len(tags):
             continue
         before = text[pos:code.start()].rstrip()
         title_at = pos + before.rfind("\n") + 1  # where the title's line starts
-        title = text[title_at:pos + len(before)].strip()
+        while title_at > pos:  # a wrapped title: take the lines above that belong to it
+            above_at = pos + before.rfind("\n", 0, title_at - pos - 1) + 1
+            above, top = text[above_at:title_at].strip(), text[title_at:pos + len(before)]
+            if not (above.isupper() if top.isupper() else top[:1].islower() and above[:1].isupper()):
+                break
+            title_at = above_at
+        title = " ".join(text[title_at:pos + len(before)].split())
         tag = tags[len(citations)]
         citations.append({
             "tag": f"{tag[0]} {str(int(tag[1:])).zfill(3)}",  # M0260 -> M 260, as the old form's tags
@@ -450,7 +490,9 @@ def new_layout(pages):
         })
         out += [text[pos:title_at], f"{code.group(1)} {citations[-1]['title']}: "]
         pos = lead.end()
-    return citations, " ".join(("".join(out) + text[pos:]).split())
+    problem = (None if len(tags) == leads == len(citations) else
+               f"2026 form: {len(tags)} tags, {leads} lead-ins and {len(citations)} citations read; they should be equal")
+    return citations, " ".join(("".join(out) + text[pos:]).split()), problem
 
 
 FORM_HEADER_END = "REGULATORY OR LSC IDENTIFYING INFORMATION)"
@@ -507,7 +549,7 @@ def narrative(pages, citations):
 
 REPEAT = re.compile(
     r"\bTh(?:is|e) is a repeat(?:,? uncorrected)? (?:deficien(?:cy|t practice)|violation)"  # "The is": the state's typo
-    r"(?P<times>[^.]{0,40}?\b(?:x\s?\d|(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)) time))?", re.I)
+    r"(?P<times>[^.]{0,40}?\b(?P<count>x\s?\d|(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)) time))?", re.I)
 TIMES = {"second": 2, "third": 3, "fourth": 4, "fifth": 5}
 # A citation says it is a repeat at the top of its findings. Farther in, an
 # umbrella citation restates the other deficiencies, repeat sentences and
@@ -545,9 +587,11 @@ def mark_repeats(citations, text):
             times = m.group("times")
             count = None
             if times and "at least" not in times.lower():  # a hedged count is no count
-                word = re.search(r"second|third|fourth|fifth|\d+", times, re.I).group(0).lower()
+                # From the counting word itself, never a date before it
+                # ("…from 2/27/2024 being cited for the third time").
+                word = re.search(r"second|third|fourth|fifth|\d+", m.group("count"), re.I).group(0).lower()
                 count = TIMES.get(word) or int(word)
-                if re.search(r"x\s?\d", times, re.I):
+                if m.group("count").lower().startswith("x"):
                     count += 1  # "x3" is the third repeat: the fourth time cited
             c["repeat"] = count if count and count > 1 else True
 
@@ -595,11 +639,13 @@ def main():
                            "page one has both or neither the 2567 form header and the DHS letterhead")
         elif structure == "sod":
             entry, warn = parse_sod(text)
-            if NEW_LEAD.search(text):  # the 2026 form: its own reader
-                entry["citations"], narratives[rel] = new_layout(pages)
+            if NEW_FORM.search(text):  # the 2026 form: its own reader
+                entry["citations"], narratives[rel], problem = new_layout(pages)
                 stated, found = entry["deficiencies"], len(entry["citations"])
-                warn = (f"{stated} deficiencies stated but {found} citations parsed (2026 form)"
-                        if stated is not None and stated != found else None)
+                warn = "; ".join(filter(None, [
+                    problem,
+                    f"{stated} deficiencies stated but {found} citations parsed (2026 form)"
+                    if stated is not None and stated != found else None])) or None
             else:
                 narratives[rel] = narrative(pages, entry["citations"])
         else:

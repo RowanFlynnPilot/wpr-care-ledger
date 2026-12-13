@@ -21,7 +21,7 @@
 (function () {
   var ID = "G-CXWNY53DN1";
   var off =
-    /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ||
+    /^(localhost|127\.0\.0\.1|\[::1\])$|\.(localhost|test)$/.test(location.hostname) ||
     location.protocol === "file:" ||
     navigator.doNotTrack === "1" ||
     navigator.globalPrivacyControl === true;
@@ -50,6 +50,10 @@
     // sent a hashed copy (an em= field). The same scan could pick up an
     // address a reader typed into a search box. Not here.
     allow_enhanced_conversions: false,
+    // The page's address without its "#…" part, where the widget keeps the
+    // search text (#q=, #text=). Google's tag drops it already (checked on
+    // the live hits, 2026-12-13); this makes that the ledger's own doing.
+    page_location: location.origin + location.pathname + location.search,
     // Whether the page is framed in an article (the WordPress embed) or
     // opened on its own.
     embedded: window.self !== window.top ? "yes" : "no",
@@ -80,6 +84,10 @@
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
       var href = a.href.split("?")[0].split("#")[0];
+      if (/#follow$/.test(a.href)) {
+        gtag("event", "follow_open", {});
+        return;
+      }
       for (var i = 0; i < LINKS.length; i++) {
         if (LINKS[i][0].test(href)) {
           gtag("event", LINKS[i][1], LINKS[i][2] ? { document_kind: LINKS[i][2] } : {});

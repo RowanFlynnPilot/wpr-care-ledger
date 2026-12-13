@@ -254,7 +254,9 @@ already the total, and "violations", "citations", "there was 1",
 every report's own cited rules: 551 of 569 agree, 16 state no count, two
 of the state's summaries count one fewer than they cite (0015957,
 2024-05-20 and 2024-08-08). A difference warns at parse, so the audit
-repeats itself each Monday.
+repeats itself each Monday. A count the sentence calls corrected, or
+one after "the"/"previous", is an earlier report's ("The 4 deficiencies
+identified on 03/01/2025 were corrected").
 **The 2026 form.** From about August 2026 the state prints statements
 in a new layout ("AND PLAN OF CORRECTIONS"): each citation is its title
 alone on a line, its rule code alone on the next, the quoted rule, then
@@ -269,7 +271,16 @@ line above, tagged in order from the margin lists ("M0260" → "M 260");
 form lines are dropped by pattern, by the form's own phrases (a scanned
 copy runs the header's boxes together) and by repetition across pages;
 its narrative cuts each quoted rule the same way. A count of citations
-that differs from the stated deficiencies warns. Expect most new reports
+that differs from the stated deficiencies warns. Hardened after an
+independent review, 2026-12-13 (no report needed any of it yet; both
+parse as before): the form is recognised by "LICENSURE REQUIREMENT is
+NOT MET" (`NEW_FORM`) since a lone lead-in can straddle a page break; a
+title that repeats across a short report is kept when it sits above a
+rule code; a wrapped title is taken whole; a rule code that findings
+wrap onto its own line ("…under DHS" / "88.05(3)(b)") is no heading
+(`RUNS_ON`); and tags, lead-ins and citations must be equal in number or
+the report warns — a lead-in a scan garbles would otherwise file the
+next citation's findings under the wrong heading. Expect most new reports
 in this form: read the Monday warnings.
 Kind is detected from document *structure* — the state has served
 letters and SODs in swapped grid columns (see license 0019331). A page
@@ -444,7 +455,11 @@ nothing about who used them: consent defaults deny analytics and ad
 storage (cookie-free pings, so no consent banner and the same behaviour
 inside the WordPress frame), no Google signals or ad personalization,
 off entirely for Do Not Track or Global Privacy Control and on local or
-`file:` addresses (so dev and the test suite count nothing).
+`file:` addresses, `*.localhost` and `*.test` included (so dev and the
+test suite count nothing). The page address sent is set without its
+`#…` part (`page_location`), where the widget keeps search text; Google's
+tag already dropped it (live hits checked 2026-12-13 after typing a
+made-up word and after opening a `#q=` link: `dl=` carried neither).
 `allow_enhanced_conversions: false` matters: WPR's property detects
 "user-provided data" automatically, and the first live hit carried an
 `em=` field — a hashed copy of the newsroom's own address, found in the
@@ -461,6 +476,7 @@ that something happened, never what was typed: from the widget through
 visit, no text), `filter_county`, `filter_category`, `compare`,
 `csv_download` — and from any page by where a clicked link goes
 (`tip_click`, `support_click`, `tour_sheet_open`, `feed_open`,
+`follow_open` for the widget's "Follow this facility",
 `document_open` with its kind, `archive_copy_open`, `state_site_open`,
 `explainer_open`, `operator_page_open`, `facility_page_open`). Every
 event carries `embedded` yes/no. The methodology page tells readers all

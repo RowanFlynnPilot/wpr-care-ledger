@@ -337,6 +337,13 @@ class StatementsOfDeficiency(unittest.TestCase):
             "As a result all previous citations were corrected.": None,
             "Four of 4 previous deficiencies were corrected.": None,
             "The complaint was unsubstantiated. Census: 9": None,
+            # Found by an independent review, 2026-12-13; none is in a report yet.
+            "One repeat deficiency and six new deficiencies were identified.": 7,
+            "Two repeat and three new deficiencies were identified.": 5,
+            "Zero deficiencies were identified.": 0,
+            "The 4 deficiencies identified on 03/01/2025 were corrected. No new deficiencies were identified.": 0,
+            "The previous 3 deficiencies were found corrected. No deficiencies were identified.": 0,
+            "to verify correction for the 2 deficiencies issued on 05/01/2026. One deficiency was identified.": 1,
         }
         for text, want in cases.items():
             with self.subTest(text=text):
@@ -369,18 +376,76 @@ class The2026Form(unittest.TestCase):
     ]
 
     def test_citations_take_their_title_code_and_margin_tag(self):
-        cites, _ = enrich.new_layout(self.PAGES)
+        cites, _, problem = enrich.new_layout(self.PAGES)
+        self.assertIsNone(problem)
         self.assertEqual(cites, [
             {"tag": "M 260", "code": "88.05(2)", "title": "Access to home and within the home"},
             {"tag": "M 262", "code": "88.05(2)(a)", "title": "Difficulty walking"},
         ])
 
     def test_the_narrative_drops_the_form_and_the_quoted_rules(self):
-        _, text = enrich.new_layout(self.PAGES)
+        _, text, _ = enrich.new_layout(self.PAGES)
         self.assertEqual(text, "INITIAL COMMENTS Two deficiencies identified. Census: 3 "
                                "88.05(2) Access to home and within the home: Based on observation, the home was "
                                "not accessible. 88.05(2)(a) Difficulty walking: Based on observation, exits were "
                                "not ramped.")
+
+    def page(self, body):
+        return self.HEADER + body + "\n" + self.FOOTER
+
+    def test_a_title_cited_on_most_pages_is_not_the_forms_line(self):
+        # Three pages, "SERVICES" on two of them: a capitals line on most
+        # pages of a short report is the header's, except above a rule code.
+        pages = [
+            self.page("M0000 \nM0260 \nM0262\nINITIAL COMMENTS \nTwo deficiencies identified. \nCensus: 3 \n"
+                      "SERVICES \n88.06(3)(c) \nThe licensee shall provide services.\n"
+                      "This LICENSURE REQUIREMENT is NOT MET as evidenced by: \nResident 1 was not helped."),
+            self.page("SERVICES \n88.06(3)(d) \nServices shall be documented.\n"
+                      "This LICENSURE REQUIREMENT is NOT MET as evidenced by: \nNothing was written down."),
+            self.page("Manager A agreed."),
+        ]
+        cites, _, problem = enrich.new_layout(pages)
+        self.assertEqual([c["title"] for c in cites], ["Services", "Services"])
+        self.assertIsNone(problem)
+
+    def test_a_garbled_lead_in_is_reported(self):
+        # A scan reads "LICENSURE" as "UCENSURE": the second citation's
+        # findings would be filed under the first's heading, silently.
+        pages = [self.PAGES[0].replace("This LICENSURE", "This UCENSURE"), self.PAGES[1]]
+        cites, _, problem = enrich.new_layout(pages)
+        self.assertEqual(len(cites), 1)
+        self.assertIn("2 tags, 1 lead-ins and 1 citations", problem)
+
+    def test_the_form_is_known_when_its_only_lead_in_crosses_a_page(self):
+        # The margin tag and footer fall between "NOT MET as" and
+        # "evidenced by:" in the raw text; the old reader found nothing.
+        pages = [p.replace("M0262", "") for p in
+                 (self.PAGES[0], self.PAGES[1].split("DIFFICULTY WALKING")[0] + self.FOOTER)]
+        raw = "\n".join(pages)
+        self.assertIsNone(enrich.NEW_LEAD.search(raw))
+        self.assertTrue(enrich.NEW_FORM.search(raw))
+        cites, _, problem = enrich.new_layout(pages)
+        self.assertEqual([c["code"] for c in cites], ["88.05(2)"])
+        self.assertIsNone(problem)
+
+    def test_a_wrapped_title_is_whole(self):
+        caps = [self.PAGES[0], self.PAGES[1].replace("DIFFICULTY WALKING \n", "DIFFICULTY WALKING OR UNABLE TO \nNEGOTIATE STAIRS \n")]
+        cites, text, _ = enrich.new_layout(caps)
+        self.assertEqual(cites[1]["title"], "Difficulty walking or unable to negotiate stairs")
+        self.assertIn("not accessible. 88.05(2)(a) Difficulty walking or unable to negotiate stairs: Based", text)
+        mixed = [self.page("M0000 \nN0260\nINITIAL COMMENTS \nOne deficiency was identified. \nCensus:40 \n"
+                           "Not permit a condition of \nsubstantial risk. \n83.14(2)(j) \nThe licensee may not.\n"
+                           "This LICENSURE REQUIREMENT is NOT MET as evidenced by: \nA door was unlocked.")]
+        self.assertEqual(enrich.new_layout(mixed)[0][0]["title"], "Not permit a condition of substantial risk.")
+
+    def test_a_code_that_findings_wrap_onto_its_own_line_is_no_heading(self):
+        pages = [self.PAGES[0], self.PAGES[1].replace(
+            "the home was not accessible. \n",
+            "the home was not accessible. Manager A acknowledged the concern under DHS \n88.05(3)(b) \nand agreed. \n")]
+        cites, _, problem = enrich.new_layout(pages)
+        self.assertEqual([(c["code"], c["title"]) for c in cites],
+                         [("88.05(2)", "Access to home and within the home"), ("88.05(2)(a)", "Difficulty walking")])
+        self.assertIsNone(problem)
 
 
 class Narratives(unittest.TestCase):
@@ -459,6 +524,12 @@ class Repeats(unittest.TestCase):
         cites = [{"code": "1", "title": "A", "repeat": True}, {"code": "2", "title": "B"}]
         enrich.mark_repeats(cites, "1 A: Fine now. 2 B: This is a repeat deficiency being cited for the third time.")
         self.assertEqual([c.get("repeat") for c in cites], [None, 3])
+
+    def test_the_count_is_the_counting_word_not_a_date_before_it(self):
+        cites = [{"code": "1", "title": "A"}, {"code": "2", "title": "B"}]
+        enrich.mark_repeats(cites, "1 A: This is a repeat deficiency from 2/27/2024 being cited for the third time. "
+                                   "2 B: This is a repeat deficient practice, cited 03/04/2025 x2.")
+        self.assertEqual([c.get("repeat") for c in cites], [3, 3])
 
 
 if __name__ == "__main__":
