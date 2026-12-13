@@ -154,6 +154,9 @@ Add a hash to the iframe `src` (or to the standalone URL):
 - `…/wpr-care-ledger/#text=elopement` — opens the Reports view on a search
   of what inspectors wrote (`#text=%22medication%20error%22` for an exact
   phrase); `#view=reports` opens it empty.
+- `…/wpr-care-ledger/#compare=0015955,0018302` — opens two or three
+  facilities side by side (the "Compare" link in each open record builds
+  the same view).
 - `county`, `cat`, `q`, `view` and `text` combine with `&`:
   `…/wpr-care-ledger/#county=Wood&cat=medications`,
   `…/wpr-care-ledger/#county=Marathon&view=map` for a map of one county, or
@@ -179,6 +182,41 @@ engines and for sharing: `…/wpr-care-ledger/facility/our-house-wausau-assisted
 All of them are listed at `…/wpr-care-ledger/facility/`, and in
 `sitemap.xml` (submit it in Google Search Console once). The widget's
 "Page for this facility" link and the facilities CSV give each address.
+
+Beside each facility page:
+
+- `…/facility/<name>-<license>/tour/` — "Questions to ask on a tour", a
+  printable sheet built from that facility's record (operating
+  facilities only).
+- `…/facility/<name>-<license>/feed.xml` — "Follow this facility": a feed
+  of everything new on its record.
+- `…/operator/` and `…/operator/<name>/` — the same records by operator,
+  for each one with two or more facilities.
+- `…/county/<name>/` — one page per county.
+
+### For stories and social posts
+
+- `…/explainer/how-a-record-disappears/` — a scrolling explainer that
+  follows one real facility's record as the state's search stops listing
+  it. Link to it; it does not work inside the embed frame.
+- `…/social/` — this week's social card (square and wide), with a caption
+  and alt text to copy. Redrawn after every Monday update; nothing posts
+  by itself. Check each letter before posting.
+- A 20-second reel of the same week: `cd widget; npm run build; npm run
+  reel` (needs Edge or Chrome and ffmpeg on this computer; the video lands
+  in `widget/reel-out/`).
+- `cd widget; npm run figures` prints every figure the launch story
+  cites; `npm run year` prints one year beside the year before.
+
+### Visit counts
+
+Every page reports visits to WPR's Google Analytics, without cookies or
+advertising features, and never what a reader typed (see "What the site
+counts about visits" on the methodology page). In Google Analytics,
+filter by the address `rowanflynnpilot.github.io` to see the ledger
+alone. To break events down by facility, county or document kind,
+register `license`, `county`, `category`, `kind`, `document_kind` and
+`embedded` as custom dimensions.
 
 ### Getting the data
 
