@@ -89,6 +89,7 @@ FEDERAL = "441."
 CITATION_RE = re.compile(
     r"^\s*\{?([A-Z]{1,2})\s?(\d{2,4})\}?\s*((?:8[389]|50|441)\.\d+\S*)\s*(.*)$"
 )
+CODE_TAIL = re.compile(r"((?:\(\w{1,3}\)|\d{1,2}\.)(?:\s*(?:\(\w{1,3}\)|\d{1,2}\.))*)\s+(?:intro\s+)?(?=[A-Za-z])(.*)", re.S)
 # The next column's tag sometimes lands on the title line.
 GLUED_TAG_RE = re.compile(r"\s+\{?[A-Z]{1,2}\s?\d{2,4}\}?\s*$")
 PAGE_FURNITURE = (
@@ -365,6 +366,12 @@ def parse_sod(text):
             title += " " + lines[j].strip()
             j += 1
         title = GLUED_TAG_RE.sub("", title)
+        # The form sometimes sets the end of the code off with a space:
+        # "89.29(2)(b) 2. ADMISSION & RETENTION OF TENANTS", "50.065(4m) (b)
+        # intro CAREGIVER HIRING…". It is the code's, not the title's (which
+        # once printed "2. admission & retention of tenants").
+        if (tail := CODE_TAIL.match(title)):
+            code, title = code + re.sub(r"\s+", "", tail.group(1)), tail.group(2)
         if title.isupper():
             title = sentence_case(title)
         key = (prefix, int(tagnum), code)
@@ -534,7 +541,9 @@ def narrative(pages, citations):
     titles = {c["code"]: c["title"] for c in citations}
     if not titles:
         return text
-    code = re.compile("|".join(re.escape(c) for c in sorted(titles, key=len, reverse=True)))
+    # (a code's tail may be set off by a space in the text: see CODE_TAIL)
+    code = re.compile("|".join(re.escape(c).replace(r"\)", r"\)\s*") for c in sorted(titles, key=len, reverse=True)))
+    key = lambda m: re.sub(r"\s+", "", m.group())
     out, pos = [], 0
     for lead in RULE_NOT_MET.finditer(text):
         quoted = [*code.finditer(text, max(pos, lead.start() - 3000), lead.start())]
@@ -545,12 +554,12 @@ def narrative(pages, citations):
         # another's label. A heading is the code followed by its title;
         # failing that, a code that doesn't run on into a longer one.
         heads = [m for m in quoted
-                 if text[m.end():m.end() + 40].lstrip().lower().startswith(titles[m.group()][:10].lower())]
+                 if text[m.end():m.end() + 40].lstrip().lower().startswith(titles[key(m)][:10].lower())]
         whole = [m for m in quoted if not re.match(r"[(\w]", text[m.end():m.end() + 1])]
         quoted = heads or whole or quoted
         if quoted:
             rule = quoted[-1]
-            out += [text[pos:rule.start()], f"{rule.group()} {titles[rule.group()]}: "]
+            out += [text[pos:rule.start()], f"{key(rule)} {titles[key(rule)]}: "]
             pos = lead.end()
     return " ".join(("".join(out) + text[pos:]).split())
 

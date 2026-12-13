@@ -2362,9 +2362,9 @@
       },
       {
         "category": "Staff training and background checks",
-        "code": "50.065(4m)",
+        "code": "50.065(4m)(b)",
         "tag": "Z 023",
-        "title": "(b) intro CAREGIVER HIRING AND CONTRACTING PROCESS"
+        "title": "Caregiver hiring and contracting process"
       }
     ],
     "complaints_substantiated": 2,
@@ -5708,9 +5708,9 @@
       },
       {
         "category": "Resident rights",
-        "code": "89.29(2)(b)",
+        "code": "89.29(2)(b)2.",
         "tag": "U 225",
-        "title": "2. admission & retention of tenants"
+        "title": "Admission & retention of tenants"
       },
       {
         "category": "Resident rights",
@@ -5747,10 +5747,10 @@
       },
       {
         "category": "Resident rights",
-        "code": "89.29(2)(b)",
+        "code": "89.29(2)(b)2.",
         "repeat": true,
         "tag": "U 225",
-        "title": "2. admission & retention of tenants"
+        "title": "Admission & retention of tenants"
       }
     ],
     "complaints_substantiated": 3,
@@ -6616,9 +6616,9 @@
       },
       {
         "category": "Resident rights",
-        "code": "89.29(2)(b)",
+        "code": "89.29(2)(b)3.",
         "tag": "U 226",
-        "title": "3. admission & retention of tenants"
+        "title": "Admission & retention of tenants"
       }
     ],
     "complaints_substantiated": 3,
@@ -11456,9 +11456,9 @@
       },
       {
         "category": "Staff training and background checks",
-        "code": "50.065(4m)",
+        "code": "50.065(4m)(b)",
         "tag": "Z 023",
-        "title": "(b) intro CAREGIVER HIRING AND CONTRACTING PROCESS"
+        "title": "Caregiver hiring and contracting process"
       }
     ],
     "complaints_substantiated": 1,

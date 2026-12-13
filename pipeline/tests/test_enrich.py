@@ -359,12 +359,15 @@ class StatementsOfDeficiency(unittest.TestCase):
         entry, warn = enrich.parse_sod(
             "U 000 INITIAL COMMENTS\nFour deficiencies were identified.\n"
             " U 118 89.23(2)(a)2.c Services\n U 129 89.23(4)(a)2. Services\n U 134 89.23(4)(d)1. Services\n"
-            " U 225 89.29(2)(b) 2. Admission & Retention of Tenants\n"
+            " U 225 89.29(2)(b) 2. ADMISSION & RETENTION OF TENANTS\n"
             " L 103 441.301(c)(4)(iii) Ensures Right to Privacy, \nRespect, Freedom\nEnsures an individual's rights\n")
         self.assertIsNone(warn)
         self.assertEqual(entry["deficiencies"], 4)
         last = entry["citations"][-1]
         self.assertEqual((last["tag"], last["code"]), ("L 103", "441.301(c)(4)(iii)"))
+        # …and the end of a code set off by a space is the code's.
+        self.assertEqual((entry["citations"][3]["code"], entry["citations"][3]["title"]),
+                         ("89.29(2)(b)2.", "Admission & retention of tenants"))
         self.assertEqual(enrich.category(last), "Resident rights")
 
 
