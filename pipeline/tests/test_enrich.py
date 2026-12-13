@@ -354,6 +354,19 @@ class StatementsOfDeficiency(unittest.TestCase):
             "The deficiency identified in Statement of Deficiency (SOD) 5G1Y11, dated "
             "01/13/2022 was corrected.")[0]["deficiencies"])
 
+    def test_a_federal_finding_is_cited_but_not_in_the_states_count(self):
+        # 0016627, July 12, 2024: four under DHS 89, one under 42 CFR 441.301.
+        entry, warn = enrich.parse_sod(
+            "U 000 INITIAL COMMENTS\nFour deficiencies were identified.\n"
+            " U 118 89.23(2)(a)2.c Services\n U 129 89.23(4)(a)2. Services\n U 134 89.23(4)(d)1. Services\n"
+            " U 225 89.29(2)(b) 2. Admission & Retention of Tenants\n"
+            " L 103 441.301(c)(4)(iii) Ensures Right to Privacy, \nRespect, Freedom\nEnsures an individual's rights\n")
+        self.assertIsNone(warn)
+        self.assertEqual(entry["deficiencies"], 4)
+        last = entry["citations"][-1]
+        self.assertEqual((last["tag"], last["code"]), ("L 103", "441.301(c)(4)(iii)"))
+        self.assertEqual(enrich.category(last), "Resident rights")
+
 
 class The2026Form(unittest.TestCase):
     """The state's new statement layout (first seen Aug. 2026): title, then

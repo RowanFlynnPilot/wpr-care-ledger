@@ -81,9 +81,13 @@ NUMBER_WORDS = number_words(WORD_NUM)
 # its prefix in the newer layout's index ("N0283"), or braced on a repeat
 # violation ("{N 617}"). The code runs to the first space and carries
 # suffixes ("89.23(2)(a)2.c", "83.21(1)-(3)", "50.09(1)(a)1."). Prefixes:
-# N CBRF (DHS 83), M AFH (88), U RCAC (89), Y/Z statute (ch. 50).
+# N CBRF (DHS 83), M AFH (88), U RCAC (89), Y/Z statute (ch. 50), and L for
+# the federal rule on home and community-based settings, 42 CFR 441.301
+# (once so far: 0016627, July 12, 2024, "L 103 441.301(c)(4)(iii)"; unread
+# until 2026-12-13, its findings ran on under the citation before it).
+FEDERAL = "441."
 CITATION_RE = re.compile(
-    r"^\s*\{?([A-Z]{1,2})\s?(\d{2,4})\}?\s*((?:8[389]|50)\.\d+\S*)\s*(.*)$"
+    r"^\s*\{?([A-Z]{1,2})\s?(\d{2,4})\}?\s*((?:8[389]|50|441)\.\d+\S*)\s*(.*)$"
 )
 # The next column's tag sometimes lands on the title line.
 GLUED_TAG_RE = re.compile(r"\s+\{?[A-Z]{1,2}\s?\d{2,4}\}?\s*$")
@@ -119,7 +123,7 @@ CATEGORY_SECTIONS = {
                                "89.23", "89.26", "89.27", "89.28"],
     "Abuse, neglect and incident reporting": ["83.12"],
     "Resident rights": ["50.09", "83.27", "83.29", "83.31", "83.32", "83.33",
-                        "88.10", "89.29", "89.34", "89.35"],
+                        "88.10", "89.29", "89.34", "89.35", "441.301"],
     "Staffing and supervision": ["83.15", "83.16", "83.36"],
     "Staff training and background checks": ["50.065", "83.17", "83.19", "83.20",
                                              "83.21", "83.22", "83.25", "83.26", "88.04"],
@@ -373,9 +377,13 @@ def parse_sod(text):
     # is a missed or doubled citation, or a new wording of the count (an
     # audit of all 569 reports, 2026-12-12: 551 agree, 16 state no count,
     # and two of the state's own summaries count one fewer than they cite).
+    # The state's count is of its own rules: a federal finding is cited
+    # beside them and not counted ("Four deficiencies were identified",
+    # four under DHS 89 and one under 42 CFR 441.301).
     warn = None
-    if deficiencies is not None and deficiencies != len(citations):
-        warn = f"{deficiencies} deficiencies stated but {len(citations)} citations parsed"
+    counted = sum(not c["code"].startswith(FEDERAL) for c in citations)
+    if deficiencies is not None and deficiencies != counted:
+        warn = f"{deficiencies} deficiencies stated but {counted} citations parsed"
     return {"kind": "sod", "census": census, "deficiencies": deficiencies,
             "complaints_substantiated": substantiated,
             "complaints_unsubstantiated": unsubstantiated,

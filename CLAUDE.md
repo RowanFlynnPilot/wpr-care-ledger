@@ -201,7 +201,11 @@ code including suffixes like `2.c` or `-(3)` + title; titles wrap in
 lowercase, ALL CAPS, and Title Case — see `continues_title()`; repeat
 violations brace the tag; the newer layout's first-page index repeats
 every tag as `N0283`, so tags normalize to 3+ digits and the fullest
-title wins; prefixes N=CBRF, M=AFH, U=RCAC, Y/Z=ch. 50). Each citation
+title wins; prefixes N=CBRF, M=AFH, U=RCAC, Y/Z=ch. 50, L=the federal
+home and community-based settings rule, 42 CFR 441.301 — one so far,
+0016627's July 12, 2024 report, read since 2026-12-13; the state's
+deficiency count leaves a federal finding out, so the count check does
+too). Each citation
 also carries a plain-English `category` (nine: Care and service plans,
 Medications, Building, cleanliness and food, Fire safety and evacuation,
 Resident rights, Staff training and background checks, Staffing and
@@ -226,7 +230,7 @@ least the third time" is a plain repeat. Only a sentence within
 umbrella citation restates the others' findings deep in its own (410107,
 March 4, 2025, N 196 — wrongly marked until an independent review,
 2026-12-11, which also caught "x3" being read as "third time"). The
-state's typo "The is a repeat" marks too. 166 of 791 citations
+state's typo "The is a repeat" marks too. 166 of 795 citations
 (0018759's summary says two of 21 were repeats; two are marked). Known
 That review also found `narrative()` filing one citation's findings
 under another's label where a quoted rule cross-references a rule the
