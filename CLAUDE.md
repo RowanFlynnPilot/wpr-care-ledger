@@ -474,7 +474,9 @@ that something happened, never what was typed: from the widget through
 `track()` → `window.careLedgerTrack` — `open_record` (license),
 `view_map`, `view_reports`, `search` and `report_search` (once per
 visit, no text), `filter_county`, `filter_category`, `compare`,
-`csv_download` — and from any page by where a clicked link goes
+`csv_download` (a search is counted where the reader types, so a story
+link, cross-link or record link that fills the box is not one; `compare`
+only when a comparison grows) — and from any page by where a clicked link goes
 (`tip_click`, `support_click`, `tour_sheet_open`, `feed_open`,
 `follow_open` for the widget's "Follow this facility",
 `document_open` with its kind, `archive_copy_open`, `state_site_open`,
