@@ -126,6 +126,7 @@ ${imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../brand/wpr-typewriter-32.png">
 ${feed ? `<link rel="alternate" type="application/atom+xml" title="${esc(feed.title)}" href="${esc(SITE + feed.path)}">` : ""}
+<script src="${SITE}analytics.js" defer></script>
 <style>${css}</style>${head}
 </head>
 <body>
@@ -410,6 +411,9 @@ ${unlisted.length ? `<p>Age is not the only way out. The search lists closed fac
 
 <h2>Maps and distances</h2>
 <p>Locations are the state roster's addresses as placed by the U.S. Census Bureau's geocoder, and a location must fall in the facility's own county. ${placed} of ${db.facilities.length} facilities are on the map; the others are named under it. Distances between facilities are straight-line miles.</p>
+
+<h2>What the site counts about visits</h2>
+<p>The Care Ledger counts visits with Google Analytics, in Wausau Pilot &amp; Review's own account, to learn which pages and features people use. It is set up without cookies and without advertising features, it records that a search or a click happened but never what was typed, and it stays off entirely for a browser that sends a Do Not Track or Global Privacy Control signal. Nothing about you is needed to use the ledger, and nothing you look up is tied to you.</p>
 
 <h2>Limits</h2>
 <ul>

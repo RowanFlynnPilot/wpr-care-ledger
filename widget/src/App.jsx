@@ -63,6 +63,10 @@ const LENS_LABELS = {
    scrolling into view would yank the reader's article instead. */
 const EMBEDDED = window.parent !== window;
 
+// Count that a feature was used (public/analytics.js: cookie-free, off on
+// local addresses and for Do Not Track). Never what a reader typed.
+const track = (name, params) => window.careLedgerTrack?.(name, params);
+
 /* Facility rows shown before "Show more": enough to browse, short enough
    that an embedded ledger doesn't bury the rest of the article. */
 const PAGE = 20;
@@ -441,6 +445,33 @@ export default function App() {
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, [db]);
+
+  // What readers use, for the newsroom: each a fact about a feature, not
+  // about a person. Searches are counted once per visit, not per keystroke.
+  useEffect(() => {
+    if (open) track("open_record", { license: open });
+  }, [open]);
+  useEffect(() => {
+    if (view !== "list") track(`view_${view}`);
+  }, [view]);
+  useEffect(() => {
+    if (county !== "ALL") track("filter_county", { county: titleCase(county) });
+  }, [county]);
+  useEffect(() => {
+    if (category) track("filter_category", { category });
+  }, [category]);
+  useEffect(() => {
+    if (compare.length > 1) track("compare", { facilities: compare.length });
+  }, [compare]);
+  const searched = useRef({});
+  useEffect(() => {
+    for (const [name, text] of [["search", query], ["report_search", reportText]]) {
+      if (text.trim().length > 2 && !searched.current[name]) {
+        searched.current[name] = true;
+        track(name);
+      }
+    }
+  }, [query, reportText]);
 
   // Keep the standalone URL shareable: the open record, else the county,
   // category and search in view.
@@ -909,18 +940,20 @@ export default function App() {
             Download as CSV:{" "}
             <button
               className="download"
-              onClick={() =>
-                facilitiesCsv(list, `care-ledger-facilities-${csvScope}-${db.lastUpdated}.csv`)
-              }
+              onClick={() => {
+                track("csv_download", { kind: "facilities" });
+                facilitiesCsv(list, `care-ledger-facilities-${csvScope}-${db.lastUpdated}.csv`);
+              }}
             >
               {list.length === 1 ? "facility" : "facilities"}
             </button>
             {" · "}
             <button
               className="download"
-              onClick={() =>
-                surveysCsv(list, `care-ledger-surveys-${csvScope}-${db.lastUpdated}.csv`)
-              }
+              onClick={() => {
+                track("csv_download", { kind: "surveys" });
+                surveysCsv(list, `care-ledger-surveys-${csvScope}-${db.lastUpdated}.csv`);
+              }}
             >
               survey records
             </button>

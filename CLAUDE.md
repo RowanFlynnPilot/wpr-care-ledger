@@ -433,6 +433,33 @@ reporters", linking `TIP_URL` in ledger.js — the newsroom's own tip page
 basis for future reporting"), tagged `utm_source=care-ledger`. Don't
 promise anonymity in the ledger's copy; the page says what it offers.
 
+Visit counting: `widget/public/analytics.js`, loaded by the widget
+(index.html) and every static page (`page()`), reports to WPR's own
+Google Analytics 4 property with the ID wausaupilotandreview.com uses
+(`G-CXWNY53DN1`; Rowan's choice 2026-12-13 — a separate data stream
+would keep the ledger's numbers apart, a one-line change of `ID`). Since
+then the ledger loads one thing from a third party, Google's tag; it
+loaded none before. Set up to see which pages and features get used and
+nothing about who used them: consent defaults deny analytics and ad
+storage (cookie-free pings, so no consent banner and the same behaviour
+inside the WordPress frame), no Google signals or ad personalization,
+off entirely for Do Not Track or Global Privacy Control and on local or
+`file:` addresses (so dev and the test suite count nothing). Events say
+that something happened, never what was typed: from the widget through
+`track()` → `window.careLedgerTrack` — `open_record` (license),
+`view_map`, `view_reports`, `search` and `report_search` (once per
+visit, no text), `filter_county`, `filter_category`, `compare`,
+`csv_download` — and from any page by where a clicked link goes
+(`tip_click`, `support_click`, `tour_sheet_open`, `feed_open`,
+`document_open` with its kind, `archive_copy_open`, `state_site_open`,
+`explainer_open`, `operator_page_open`, `facility_page_open`). Every
+event carries `embedded` yes/no. The methodology page tells readers all
+of this ("What the site counts about visits"); `tests/analytics.spec.js`
+holds it to that: denied consent, no cookie, nothing for Do Not Track,
+no typed text in any event. To see event details in GA4, register
+`license`, `county`, `category`, `kind`, `document_kind` and `embedded`
+as custom dimensions there.
+
 House invariants, from the brand skill: the masthead is WPR's flag — seal
 (alt="") left, linked wordmark above the tool's name, italic one-line
 dek, "Updated <date>" line — closed by the thick-over-thin `.flag-rule`;
