@@ -45,6 +45,11 @@
   gtag("config", ID, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
+    // WPR's property detects "user-provided data" automatically: on the
+    // first live hit it found the newsroom's own address in the footer and
+    // sent a hashed copy (an em= field). The same scan could pick up an
+    // address a reader typed into a search box. Not here.
+    allow_enhanced_conversions: false,
     // Whether the page is framed in an article (the WordPress embed) or
     // opened on its own.
     embedded: window.self !== window.top ? "yes" : "no",

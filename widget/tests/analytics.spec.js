@@ -40,7 +40,9 @@ test("counts visits without cookies or advertising features", async ({ page }) =
   }]);
   const config = calls.find((c) => c[0] === "config");
   expect(config[1]).toBe("G-CXWNY53DN1");
-  expect(config[2]).toMatchObject({ allow_google_signals: false, allow_ad_personalization_signals: false, embedded: "no" });
+  expect(config[2]).toMatchObject({
+    allow_google_signals: false, allow_ad_personalization_signals: false, allow_enhanced_conversions: false, embedded: "no",
+  });
   expect(await page.evaluate(() => document.cookie)).toBe("");
 });
 

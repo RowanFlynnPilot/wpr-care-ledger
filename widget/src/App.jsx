@@ -466,12 +466,14 @@ export default function App() {
   const searched = useRef({});
   useEffect(() => {
     for (const [name, text] of [["search", query], ["report_search", reportText]]) {
-      if (text.trim().length > 2 && !searched.current[name]) {
+      // A link that opens a record fills the search box with its license:
+      // that is no search by the reader.
+      if (text.trim().length > 2 && text !== open && !searched.current[name]) {
         searched.current[name] = true;
         track(name);
       }
     }
-  }, [query, reportText]);
+  }, [query, reportText, open]);
 
   // Keep the standalone URL shareable: the open record, else the county,
   // category and search in view.
