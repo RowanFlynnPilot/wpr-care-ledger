@@ -444,7 +444,17 @@ nothing about who used them: consent defaults deny analytics and ad
 storage (cookie-free pings, so no consent banner and the same behaviour
 inside the WordPress frame), no Google signals or ad personalization,
 off entirely for Do Not Track or Global Privacy Control and on local or
-`file:` addresses (so dev and the test suite count nothing). Events say
+`file:` addresses (so dev and the test suite count nothing).
+`allow_enhanced_conversions: false` matters: WPR's property detects
+"user-provided data" automatically, and the first live hit carried an
+`em=` field — a hashed copy of the newsroom's own address, found in the
+footer; the same scan could take an address a reader typed into a search
+box. With the flag off, checked on the live site 2026-12-13 (a made-up
+address typed into the search box): no `em=` on any hit, no cookie,
+`gcs=G100` (consent denied) on all. The flag is not in Google's
+reference docs, so recheck the live hits (DevTools, `g/collect`) if the
+property's settings change. The property's enhanced measurement adds
+its own `scroll` and similar events. Events say
 that something happened, never what was typed: from the widget through
 `track()` → `window.careLedgerTrack` — `open_record` (license),
 `view_map`, `view_reports`, `search` and `report_search` (once per
