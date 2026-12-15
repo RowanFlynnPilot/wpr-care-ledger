@@ -638,6 +638,9 @@
     "documents_first_seen": {
       "sod": "2026-12-07"
     },
+    "documents_gone": {
+      "sod": "2026-12-15"
+    },
     "documents_last_modified": {
       "sod": "Mon, 07 Dec 2026 21:14:08 GMT"
     },
