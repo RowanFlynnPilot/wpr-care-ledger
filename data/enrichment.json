@@ -2910,6 +2910,43 @@
     "deficiencies": 0,
     "kind": "sod"
   },
+  "archive/0013429/2026-10-30_survey-complaint_enforcement.pdf": {
+    "fine": 460,
+    "kind": "enforcement",
+    "sanctions": [
+      "Forfeiture",
+      "Order to comply"
+    ],
+    "sod_ref": "GVPO11"
+  },
+  "archive/0013429/2026-10-30_survey-complaint_sod.pdf": {
+    "census": 18,
+    "citations": [
+      {
+        "category": "Medications",
+        "code": "83.32(3)(h)",
+        "repeat": true,
+        "tag": "N 352",
+        "title": "Rights of Residents: Receive medication"
+      },
+      {
+        "category": "Care and service plans",
+        "code": "83.35(3)(d)",
+        "tag": "N 389",
+        "title": "Service plans updated annually or on changes"
+      },
+      {
+        "category": "Building, cleanliness and food",
+        "code": "83.39(3)",
+        "tag": "N 441",
+        "title": "Hand washing."
+      }
+    ],
+    "complaints_substantiated": 1,
+    "complaints_unsubstantiated": 0,
+    "deficiencies": 3,
+    "kind": "sod"
+  },
   "archive/0013441/2023-07-12_survey_sod.pdf": {
     "census": 4,
     "citations": [],
@@ -3139,6 +3176,43 @@
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 1,
     "deficiencies": 0,
+    "kind": "sod"
+  },
+  "archive/0014168/2026-08-19_survey-complaint_enforcement.pdf": {
+    "fine": 500,
+    "kind": "enforcement",
+    "sanctions": [
+      "Forfeiture",
+      "Order to comply"
+    ],
+    "sod_ref": "5FHI11"
+  },
+  "archive/0014168/2026-08-19_survey-complaint_sod.pdf": {
+    "census": 11,
+    "citations": [
+      {
+        "category": "Abuse, neglect and incident reporting",
+        "code": "83.12(5)(b)",
+        "tag": "N 170",
+        "title": "Notification: abuse and neglect allegations."
+      },
+      {
+        "category": "Staff training and background checks",
+        "code": "83.17(2)(a)",
+        "repeat": true,
+        "tag": "N 220",
+        "title": "Employees screened for communicable disease."
+      },
+      {
+        "category": "Care and service plans",
+        "code": "83.38(1)(g)",
+        "tag": "N 431",
+        "title": "Health monitoring."
+      }
+    ],
+    "complaints_substantiated": 0,
+    "complaints_unsubstantiated": 0,
+    "deficiencies": 3,
     "kind": "sod"
   },
   "archive/0014318/2025-10-13_survey_enforcement.pdf": {
@@ -4213,6 +4287,39 @@
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 0,
     "deficiencies": 4,
+    "kind": "sod"
+  },
+  "archive/0015448/2026-09-02_verification-visit_enforcement.pdf": {
+    "fine": null,
+    "kind": "enforcement",
+    "sanctions": [
+      "Special orders",
+      "Order to comply",
+      "Revisit fee"
+    ],
+    "sod_ref": "EXDO13"
+  },
+  "archive/0015448/2026-09-02_verification-visit_sod.pdf": {
+    "census": 4,
+    "citations": [
+      {
+        "category": "Staff training and background checks",
+        "code": "88.04(2)(g)2",
+        "repeat": true,
+        "tag": "M 234",
+        "title": "Communicable disease"
+      },
+      {
+        "category": "Resident rights",
+        "code": "88.10(3)(l)",
+        "repeat": true,
+        "tag": "M 570",
+        "title": "Safe Physical Environment"
+      }
+    ],
+    "complaints_substantiated": 0,
+    "complaints_unsubstantiated": 0,
+    "deficiencies": 2,
     "kind": "sod"
   },
   "archive/0015453/2024-03-25_survey-complaint-vv_sod.pdf": {
@@ -10357,6 +10464,30 @@
     "deficiencies": 0,
     "kind": "sod"
   },
+  "archive/0020362/2026-08-24_complaint_enforcement.pdf": {
+    "fine": 150,
+    "kind": "enforcement",
+    "sanctions": [
+      "Forfeiture",
+      "Order to comply"
+    ],
+    "sod_ref": "35B211"
+  },
+  "archive/0020362/2026-08-24_complaint_sod.pdf": {
+    "census": 24,
+    "citations": [
+      {
+        "category": "Medications",
+        "code": "83.38(1)(h)",
+        "tag": "N 432",
+        "title": "Medication administration."
+      }
+    ],
+    "complaints_substantiated": 2,
+    "complaints_unsubstantiated": 0,
+    "deficiencies": 1,
+    "kind": "sod"
+  },
   "archive/0020363/2024-11-27_complaint_sod.pdf": {
     "census": 19,
     "citations": [],
@@ -10732,6 +10863,30 @@
     "complaints_substantiated": 0,
     "complaints_unsubstantiated": 2,
     "deficiencies": 0,
+    "kind": "sod"
+  },
+  "archive/0020450/2026-08-24_survey-complaint_enforcement.pdf": {
+    "fine": 600,
+    "kind": "enforcement",
+    "sanctions": [
+      "Forfeiture",
+      "Order to comply"
+    ],
+    "sod_ref": null
+  },
+  "archive/0020450/2026-08-24_survey-complaint_sod.pdf": {
+    "census": null,
+    "citations": [
+      {
+        "category": "Care and service plans",
+        "code": "89.23(1)",
+        "tag": "U 114",
+        "title": "Services"
+      }
+    ],
+    "complaints_substantiated": 0,
+    "complaints_unsubstantiated": 6,
+    "deficiencies": 1,
     "kind": "sod"
   },
   "archive/0020659/2025-08-05_complaint_enforcement.pdf": {
